@@ -65,9 +65,8 @@
   /* ================= СЕТКА (LAYOUT) ================= */
   .app-container {
     display: grid;
-    grid-template-columns: 320px 1fr 80px;
+    grid-template-columns: 320px 1fr; /* Правая колонка теперь фиксированная (шторка) */
     height: 100vh;
-    transition: grid-template-columns .3s;
   }
 
   /* ================= ЛЕВАЯ КОЛОНКА (ЧАТ) ================= */
@@ -133,7 +132,10 @@
 
   /* ================= ЦЕНТР (СТЕНА) ================= */
   .main-content {
-    overflow-y: auto; padding: 30px 20px; display: flex; flex-direction: column; align-items: center;
+    overflow-y: auto; padding: 30px 20px; 
+    display: flex; flex-direction: column; align-items: center;
+    /* Отступ справа, чтобы контент не залезал под шторку */
+    padding-right: 80px; 
   }
   .main-content::-webkit-scrollbar { width: 6px; }
   .main-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
@@ -183,25 +185,26 @@
 
   /* ================= ПРАВАЯ КОЛОНКА (МИНИ-ПРИЛОЖЕНИЯ) ================= */
   .right-sidebar {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 72px;
     background: var(--card); border-left: 1px solid var(--border);
     display: flex; flex-direction: column; align-items: flex-start;
-    height: 100vh; padding: 20px 0; width: 80px; overflow: hidden;
-    transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 20;
+    padding: 20px 0; overflow: hidden;
+    transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 60;
   }
   .right-sidebar:hover { width: 240px; }
   
   .rs-title {
     font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
-    color: var(--text-muted); padding: 0 20px; margin-bottom: 16px; white-space: nowrap; opacity: 0;
+    color: var(--text-muted); padding: 0 24px; margin-bottom: 16px; white-space: nowrap; opacity: 0;
     transition: opacity .2s;
   }
   .right-sidebar:hover .rs-title { opacity: 1; }
   
   .app-item {
-    display: flex; align-items: center; width: calc(100% - 20px);
-    margin: 0 10px 8px 10px; padding: 12px; border-radius: 12px;
+    display: flex; align-items: center; width: calc(100% - 16px);
+    margin: 0 8px 8px 8px; padding: 12px; border-radius: 12px;
     background: transparent; border: 0; color: var(--text); cursor: pointer;
-    transition: .2s; text-decoration: none;
+    transition: .2s; text-decoration: none; overflow: hidden;
   }
   .app-item:hover { background: var(--card-hover); }
   .app-item .icon { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
@@ -234,17 +237,24 @@
   /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
   @media (max-width: 900px) {
     .app-container { grid-template-columns: 1fr; }
-    .left-sidebar { position: fixed; left: -100%; top: 0; bottom: 0; width: 320px; transition: left .3s; box-shadow: var(--shadow); }
+    .left-sidebar { position: fixed; left: -100%; top: 0; bottom: 0; width: 320px; transition: left .3s; box-shadow: var(--shadow); z-index: 70; }
     .left-sidebar.open { left: 0; }
-    .right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 80px; }
-    .main-content { padding-top: 70px; padding-bottom: 70px; }
+    
+    /* На мобилках правая панель выезжает по кнопке, а не по наведению */
+    .right-sidebar { width: 240px; right: -240px; transition: right .3s; }
+    .right-sidebar.open { right: 0; }
+    .right-sidebar .rs-title { opacity: 1; }
+    .right-sidebar .app-item .label { opacity: 1; transform: translateX(0); }
+    
+    .main-content { padding-right: 20px; padding-top: 70px; padding-bottom: 70px; }
+    
     .mobile-nav { display: flex !important; }
   }
+  
   .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); padding: 10px; justify-content: space-around; z-index: 50; }
-  .mobile-nav button { background: transparent; border: 0; color: var(--text-muted); padding: 10px; }
+  .mobile-nav button { background: transparent; border: 0; color: var(--text-muted); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; }
   .mobile-nav button.active { color: var(--accent); }
 
-  /* Иконки SVG */
   svg { display: block; }
 </style>
 </head>
@@ -290,58 +300,67 @@
       <div id="posts"></div>
     </div>
   </main>
-
-  <!-- ПРАВАЯ КОЛОНКА: МИНИ-ПРИЛОЖЕНИЯ -->
-  <aside class="right-sidebar">
-    <div class="rs-title">Приложения</div>
-    
-    <!-- Кнопка стены -->
-    <button class="app-item" onclick="document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'})">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
-      <div class="label">Стена</div>
-    </button>
-
-    <!-- Кофейня -->
-    <button class="app-item" onclick="location.hash='#/coffee'">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></div>
-      <div class="label">Кофейня</div>
-    </button>
-
-    <!-- Космо-блог -->
-    <button class="app-item" onclick="location.hash='#/space'">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></div>
-      <div class="label">Космо-блог</div>
-    </button>
-
-    <!-- Пиксель-галерея -->
-    <button class="app-item" onclick="location.hash='#/pixel'">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
-      <div class="label">Галерея</div>
-    </button>
-
-    <!-- Игра -->
-    <button class="app-item" onclick="location.hash='#/game'">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg></div>
-      <div class="label">Мини-игра</div>
-    </button>
-
-    <!-- Портфолио -->
-    <button class="app-item" onclick="location.hash='#/portfolio'">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
-      <div class="label">Портфолио</div>
-    </button>
-    
-    <div style="flex:1"></div>
-    
-    <!-- Настройки -->
-    <button class="app-item" onclick="openSettings()">
-      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
-      <div class="label">Настройки</div>
-    </button>
-  </aside>
 </div>
 
-<!-- Окно встроенного сайта (поверх всего) -->
+<!-- ПРАВАЯ КОЛОНКА: МИНИ-ПРИЛОЖЕНИЯ -->
+<aside class="right-sidebar" id="rightSidebar">
+  <div class="rs-title">Приложения</div>
+  
+  <button class="app-item" onclick="document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'})">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+    <div class="label">Стена</div>
+  </button>
+
+  <button class="app-item" onclick="location.hash='#/coffee'">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></div>
+    <div class="label">Кофейня</div>
+  </button>
+
+  <button class="app-item" onclick="location.hash='#/space'">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></div>
+    <div class="label">Космо-блог</div>
+  </button>
+
+  <button class="app-item" onclick="location.hash='#/pixel'">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
+    <div class="label">Галерея</div>
+  </button>
+
+  <button class="app-item" onclick="location.hash='#/game'">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg></div>
+    <div class="label">Мини-игра</div>
+  </button>
+
+  <button class="app-item" onclick="location.hash='#/portfolio'">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
+    <div class="label">Портфолио</div>
+  </button>
+  
+  <div style="flex:1"></div>
+  
+  <button class="app-item" onclick="openSettings()">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+    <div class="label">Настройки</div>
+  </button>
+</aside>
+
+<!-- Мобильное меню -->
+<div class="mobile-nav">
+  <button onclick="toggleLeftMenu()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    Чат
+  </button>
+  <button onclick="document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'})" class="active">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+    Стена
+  </button>
+  <button onclick="toggleRightMenu()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    Меню
+  </button>
+</div>
+
+<!-- Окно встроенного сайта -->
 <div id="view" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;">
   <div style="display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);">
     <button class="btn ghost" id="back" style="padding:8px 16px;">
@@ -379,6 +398,7 @@
   </div>
 </div>
 
+<!-- Модалка настроек -->
 <div class="modal" id="settingsModal">
   <div class="modal-card">
     <button class="modal-close" onclick="document.getElementById('settingsModal').classList.remove('open')">
@@ -397,12 +417,12 @@
     <div class="field" style="margin-top:20px;">
       <label>Ссылка на аватарку (URL)</label>
       <input type="url" id="avatarInput" placeholder="https://example.com/avatar.jpg">
-      <p style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">Оставьте пустым, чтобы использовать сгенерированную аватарку.</p>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">Оставьте пустым для автогенерации.</p>
     </div>
     
     <button class="btn primary wide" id="saveSettingsBtn" style="margin-top:10px;">Сохранить</button>
     
-    <!-- Панель админа (внутри настроек) -->
+    <!-- Панель админа -->
     <div id="adminPanel" style="display:none;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
       <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">👑 Управление администраторами</label>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -410,6 +430,18 @@
         <button class="btn primary" id="promoteBtn" type="button" style="padding:8px 12px;">Дать права</button>
       </div>
       <div style="font-size:.75rem;color:var(--text-muted);word-break:break-all;" id="adminList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка подтверждения удаления -->
+<div class="modal" id="deleteModal">
+  <div class="modal-card" style="max-width:300px;text-align:center;">
+    <h2 style="margin-bottom:10px;">Удалить пост?</h2>
+    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:24px;">Это действие нельзя отменить.</p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn ghost wide" onclick="document.getElementById('deleteModal').classList.remove('open')">Отмена</button>
+      <button class="btn wide" id="confirmDeleteBtn" style="background:var(--danger);color:#fff;">Удалить</button>
     </div>
   </div>
 </div>
@@ -440,15 +472,15 @@ const db = firebase.database();
 const $  = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Инициализация темы
 const savedTheme = localStorage.getItem('portal_theme') || 'dark';
 document.body.className = savedTheme;
 function setTheme(theme) {
   document.body.className = theme;
   localStorage.setItem('portal_theme', theme);
+  $('#themeDarkBtn').style.borderColor = theme === 'dark' ? 'var(--accent)' : 'var(--border)';
+  $('#themeLightBtn').style.borderColor = theme === 'light' ? 'var(--accent)' : 'var(--border)';
 }
 
-// Генерация аватарки (DiceBear)
 function getAvatar(name, customUrl) {
   if (customUrl && customUrl.trim().length > 0) return customUrl;
   return `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(name || 'user')}`;
@@ -481,10 +513,10 @@ function currentUser(){
 let adminsData = {};
 let isAdmin = false;
 
+// ИСПРАВЛЕНИЕ: При получении списка админов всегда пересчитываем права
 db.ref('admins').on('value', snap => {
   adminsData = snap.val() || {};
-  updateRoleUI();
-  renderPosts();
+  updateCurrentUser(); 
 });
 
 function updateCurrentUser() {
@@ -585,8 +617,6 @@ function renderChat(){
       return `<div class="msg system"><div class="txt">${esc(m.text)}</div></div>`;
     }
     const mine = m.user === cur;
-    // Ищем аватарку пользователя в базе (упрощенно берем из users, если есть)
-    // Для простоты используем DiceBear, так как в чате не хранится URL аватарки
     const av = getAvatar(m.user);
     return `<div class="msg ${mine?'mine':''}">
       <img src="${av}" class="av" alt="">
@@ -627,6 +657,8 @@ function renderUserBlock(){
    СТЕНА
    ============================================================ */
 let postsData = [];
+let postToDelete = null; // Для модалки удаления
+
 db.ref('posts').on('value', (snapshot) => {
   postsData = [];
   snapshot.forEach((child) => { postsData.push({ id: child.key, ...child.val() }); });
@@ -649,10 +681,20 @@ function toggleLike(id){
   });
 }
 
-function deletePost(id){
+// ИСПРАВЛЕНИЕ: Вызов кастомной модалки вместо confirm()
+function showDeleteConfirm(id){
   if (!isAdmin) return;
-  if(confirm('Удалить этот пост?')) db.ref('posts/' + id).remove();
+  postToDelete = id;
+  $('#deleteModal').classList.add('open');
 }
+
+$('#confirmDeleteBtn').addEventListener('click', () => {
+  if (postToDelete) {
+    db.ref('posts/' + postToDelete).remove();
+    postToDelete = null;
+    $('#deleteModal').classList.remove('open');
+  }
+});
 
 function addComment(postId, text){
   const u = currentUser(); if (!u) { openAuth(); return; }
@@ -674,14 +716,14 @@ function renderPosts(){
     
     const commentsList = p.comments ? Object.values(p.comments).sort((a,b) => a.ts - b.ts) : [];
     const comments = commentsList.map(c => {
-      const cAv = getAvatar(c.user); // Упрощенно, без учета URL из БД
+      const cAv = getAvatar(c.user);
       return `<div class="cm">
          <img src="${cAv}" class="av" alt="">
          <div class="body"><b>${esc(c.user)}</b> <span>${esc(c.text)}</span></div>
        </div>`;
     }).join('');
 
-    const pAv = getAvatar(p.user); // Упрощенно
+    const pAv = getAvatar(p.user);
 
     return `<article class="post" data-id="${p.id}">
       <header class="post-header">
@@ -732,14 +774,8 @@ function updateAuthUI(){
 
 function openSettings() {
   const u = currentUser();
-  if(u) {
-    $('#avatarInput').value = u.avatar || '';
-  }
-  // Подсветка активной темы
-  const currentTheme = document.body.className;
-  $('#themeDarkBtn').style.borderColor = currentTheme === 'dark' ? 'var(--accent)' : 'var(--border)';
-  $('#themeLightBtn').style.borderColor = currentTheme === 'light' ? 'var(--accent)' : 'var(--border)';
-  
+  if(u) $('#avatarInput').value = u.avatar || '';
+  setTheme(document.body.className); // Обновляет подсветку кнопок
   $('#settingsModal').classList.add('open');
 }
 
@@ -771,21 +807,19 @@ $('#authForm').addEventListener('submit', async e => {
   closeAuth();
 });
 
-// Сохранение настроек
 $('#saveSettingsBtn').addEventListener('click', () => {
   const u = currentUser();
   if(!u) { alert('Сначала войдите в аккаунт!'); return; }
-  
   const newAvatar = $('#avatarInput').value.trim();
-  
   db.ref('users/' + u.name).update({ avatar: newAvatar }).then(() => {
     localStorage.setItem('portal_avatar', newAvatar);
     renderUserBlock();
+    renderChat(); // Перерисовываем чат с новой аватаркой
+    renderPosts(); // Перерисовываем посты
     $('#settingsModal').classList.remove('open');
   });
 });
 
-// Назначение админа
 $('#promoteBtn').addEventListener('click', () => {
   const targetName = $('#promoteInput').value.trim();
   if (targetName) {
@@ -799,7 +833,6 @@ $('#promoteBtn').addEventListener('click', () => {
   }
 });
 
-// Отправка сообщений и постов
 $('#chatForm').addEventListener('submit', e => {
   e.preventDefault();
   if (!currentUser()) { openAuth(); return; }
@@ -819,13 +852,12 @@ $('#postText').addEventListener('input', () => {
   $('#postHint').textContent = $('#postText').value.length + ' / 1000';
 });
 
-// Делегирование событий для постов
 $('#posts').addEventListener('click', e => {
   const likeBtn = e.target.closest('[data-like]');
   if (likeBtn) { toggleLike(likeBtn.dataset.like); return; }
 
   const delBtn = e.target.closest('[data-del]');
-  if (delBtn) { deletePost(delBtn.dataset.del); return; }
+  if (delBtn) { showDeleteConfirm(delBtn.dataset.del); return; } // Вызов новой модалки
 
   const toggleBtn = e.target.closest('[data-toggle]');
   if (toggleBtn) {
@@ -843,6 +875,10 @@ $('#posts').addEventListener('submit', e => {
   addComment(form.dataset.cid, input.value);
   input.value = '';
 });
+
+// Мобильное управление меню
+function toggleLeftMenu() { $('#leftSidebar').classList.toggle('open'); }
+function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
 /* ============================================================
    ВСТРОЕННЫЕ САЙТЫ (IFRAME)
