@@ -18,7 +18,7 @@
     --accent-hover: #6d28d9;
     --danger: #ef4444;
     --input-bg: #0a0a0f;
-    --shadow: 0 10px 30px -10px rgba(0,0,0,.5);
+    --shadow: 0 10px 40px -10px rgba(0,0,0,.6);
   }
 
   body.light {
@@ -33,7 +33,7 @@
     --accent-hover: #5b21b6;
     --danger: #dc2626;
     --input-bg: #f0f0f5;
-    --shadow: 0 10px 30px -10px rgba(0,0,0,.1);
+    --shadow: 0 10px 40px -10px rgba(0,0,0,.1);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -62,80 +62,14 @@
   .btn.ghost:hover { background: var(--card-hover); }
   .btn.wide { width: 100%; padding: 10px; }
 
-  /* ================= СЕТКА (LAYOUT) ================= */
-  .app-container {
-    display: grid;
-    grid-template-columns: 320px 1fr; /* Правая колонка теперь фиксированная (шторка) */
+  /* ================= ОСНОВНОЙ КОНТЕНТ (СТЕНА) ================= */
+  .main-content {
     height: 100vh;
-  }
-
-  /* ================= ЛЕВАЯ КОЛОНКА (ЧАТ) ================= */
-  .left-sidebar {
-    background: var(--card);
-    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 40px 20px 100px 20px;
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    z-index: 10;
-  }
-  .sb-header {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-  }
-  .sb-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-  
-  .chat-msgs { flex: 1; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
-  .chat-msgs::-webkit-scrollbar { width: 6px; }
-  .chat-msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
-  
-  .msg { display: flex; gap: 10px; padding: 4px 16px; animation: fadeIn .2s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
-  .msg .av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--border); }
-  .msg .body { flex: 1; min-width: 0; }
-  .msg .meta { display: flex; gap: 8px; align-items: baseline; margin-bottom: 2px; }
-  .msg .meta b { font-size: .85rem; }
-  .msg .meta time { font-size: .7rem; color: var(--text-muted); }
-  .msg .txt { font-size: .88rem; line-height: 1.4; word-wrap: break-word; }
-  .msg.mine .meta b { color: var(--accent); }
-  .msg.system { justify-content: center; padding: 8px; text-align: center; }
-  .msg.system .txt { color: var(--text-muted); font-size: .8rem; font-style: italic; }
-
-  .chat-input-area {
-    padding: 12px;
-    border-top: 1px solid var(--border);
-    display: flex; gap: 8px;
-  }
-  .chat-input-area input {
-    flex: 1; background: var(--input-bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 12px; color: var(--text); outline: none;
-  }
-  .chat-input-area input:focus { border-color: var(--accent); }
-  .chat-input-area button {
-    width: 40px; height: 40px; padding: 0; flex-shrink: 0; border-radius: 8px;
-    background: var(--accent); color: #fff; border: 0; cursor: pointer;
-  }
-
-  .user-panel {
-    padding: 16px; border-top: 1px solid var(--border);
-    display: flex; align-items: center; gap: 12px;
-  }
-  .user-panel .av { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: var(--border); }
-  .user-panel .info { flex: 1; min-width: 0; }
-  .user-panel .name { font-weight: 700; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .user-panel .role { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
-  .user-panel .actions { display: flex; gap: 6px; }
-  .icon-btn { background: transparent; border: 0; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: .2s; }
-  .icon-btn:hover { background: var(--border); color: var(--text); }
-
-  /* ================= ЦЕНТР (СТЕНА) ================= */
-  .main-content {
-    overflow-y: auto; padding: 30px 20px; 
-    display: flex; flex-direction: column; align-items: center;
-    /* Отступ справа, чтобы контент не залезал под шторку */
-    padding-right: 80px; 
   }
   .main-content::-webkit-scrollbar { width: 6px; }
   .main-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
@@ -182,6 +116,101 @@
   .cform { display: flex; gap: 8px; margin-top: 4px; }
   .cform input { flex: 1; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; font-size: .85rem; }
   .cform button { width: 32px; border-radius: 8px; border: 0; background: var(--border); color: var(--text); cursor: pointer; }
+
+  /* ================= ЧАТ (ВСПЛЫВАЮЩЕЕ ОКНО) ================= */
+  .chat-window {
+    position: fixed;
+    bottom: 85px;
+    left: 20px;
+    width: 340px;
+    height: 550px;
+    max-height: calc(100vh - 120px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    z-index: 90;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    overflow: hidden;
+  }
+  .chat-window.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .sb-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+  }
+  .sb-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+  .chat-msgs::-webkit-scrollbar { width: 6px; }
+  .chat-msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  
+  .msg { display: flex; gap: 10px; padding: 4px 16px; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .msg .av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--border); }
+  .msg .body { flex: 1; min-width: 0; }
+  .msg .meta { display: flex; gap: 8px; align-items: baseline; margin-bottom: 2px; }
+  .msg .meta b { font-size: .85rem; }
+  .msg .meta time { font-size: .7rem; color: var(--text-muted); }
+  .msg .txt { font-size: .88rem; line-height: 1.4; word-wrap: break-word; }
+  .msg.mine .meta b { color: var(--accent); }
+  .msg.system { justify-content: center; padding: 8px; text-align: center; }
+  .msg.system .txt { color: var(--text-muted); font-size: .8rem; font-style: italic; }
+
+  .chat-input-area {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px;
+    background: var(--card);
+  }
+  .chat-input-area input {
+    flex: 1; background: var(--input-bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; color: var(--text); outline: none;
+  }
+  .chat-input-area input:focus { border-color: var(--accent); }
+  .chat-input-area button {
+    width: 40px; height: 40px; padding: 0; flex-shrink: 0; border-radius: 8px;
+    background: var(--accent); color: #fff; border: 0; cursor: pointer;
+  }
+
+  .user-panel {
+    padding: 16px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card);
+  }
+  .user-panel .av { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: var(--border); }
+  .user-panel .info { flex: 1; min-width: 0; }
+  .user-panel .name { font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-panel .role { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+  .user-panel .actions { display: flex; gap: 6px; }
+  .icon-btn { background: transparent; border: 0; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: .2s; }
+  .icon-btn:hover { background: var(--border); color: var(--text); }
+
+  /* Плавающая кнопка открытия чата */
+  .chat-fab {
+    position: fixed; bottom: 20px; left: 20px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+    border: 0; cursor: pointer; z-index: 95;
+    transition: transform .2s, background .2s;
+  }
+  .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
+  .chat-fab.hidden { transform: scale(0); pointer-events: none; }
 
   /* ================= ПРАВАЯ КОЛОНКА (МИНИ-ПРИЛОЖЕНИЯ) ================= */
   .right-sidebar {
@@ -236,17 +265,14 @@
 
   /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
   @media (max-width: 900px) {
-    .app-container { grid-template-columns: 1fr; }
-    .left-sidebar { position: fixed; left: -100%; top: 0; bottom: 0; width: 320px; transition: left .3s; box-shadow: var(--shadow); z-index: 70; }
-    .left-sidebar.open { left: 0; }
-    
-    /* На мобилках правая панель выезжает по кнопке, а не по наведению */
+    .main-content { padding-right: 80px; }
     .right-sidebar { width: 240px; right: -240px; transition: right .3s; }
     .right-sidebar.open { right: 0; }
     .right-sidebar .rs-title { opacity: 1; }
     .right-sidebar .app-item .label { opacity: 1; transform: translateX(0); }
     
-    .main-content { padding-right: 20px; padding-top: 70px; padding-bottom: 70px; }
+    .chat-window { left: 10px; right: 80px; width: auto; bottom: 80px; height: calc(100vh - 100px); }
+    .chat-fab { left: 20px; bottom: 20px; }
     
     .mobile-nav { display: flex !important; }
   }
@@ -260,47 +286,54 @@
 </head>
 <body>
 
-<div class="app-container">
-  
-  <!-- ЛЕВАЯ КОЛОНКА: ЧАТ -->
-  <aside class="left-sidebar" id="leftSidebar">
-    <div class="sb-header">
-      <div class="sb-title">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        Общий чат
+<!-- ОСНОВНОЙ КОНТЕНТ: СТЕНА -->
+<main class="main-content">
+  <div class="wall-container">
+    <!-- Форма создания поста -->
+    <div class="composer" id="composer">
+      <textarea id="postText" maxlength="1000" placeholder="Поделитесь чем-нибудь..."></textarea>
+      <div class="composer-footer">
+        <span style="font-size: .75rem; color: var(--text-muted);" id="postHint">0 / 1000</span>
+        <button class="btn primary" id="postBtn" type="button">Опубликовать</button>
       </div>
+    </div>
+    
+    <!-- Лента постов -->
+    <div id="posts"></div>
+  </div>
+</main>
+
+<!-- ЧАТ: ВСПЛЫВАЮЩЕЕ ОКНО -->
+<div class="chat-window" id="chatWindow">
+  <div class="sb-header">
+    <div class="sb-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      Общий чат
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
       <span id="chatCount" style="font-size: .75rem; color: var(--text-muted);">0</span>
-    </div>
-    
-    <div class="chat-msgs" id="chatMsgs"></div>
-    
-    <form class="chat-input-area" id="chatForm">
-      <input id="chatInput" maxlength="300" placeholder="Написать сообщение..." autocomplete="off">
-      <button type="submit">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      <button class="icon-btn" onclick="toggleChat()" title="Закрыть">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
-    </form>
-
-    <div class="user-panel" id="userPanel"></div>
-  </aside>
-
-  <!-- ЦЕНТР: СТЕНА -->
-  <main class="main-content">
-    <div class="wall-container">
-      <!-- Форма создания поста (только для админов) -->
-      <div class="composer" id="composer">
-        <textarea id="postText" maxlength="1000" placeholder="Поделитесь чем-нибудь..."></textarea>
-        <div class="composer-footer">
-          <span style="font-size: .75rem; color: var(--text-muted);" id="postHint">0 / 1000</span>
-          <button class="btn primary" id="postBtn" type="button">Опубликовать</button>
-        </div>
-      </div>
-      
-      <!-- Лента постов -->
-      <div id="posts"></div>
     </div>
-  </main>
+  </div>
+  
+  <div class="chat-msgs" id="chatMsgs"></div>
+  
+  <form class="chat-input-area" id="chatForm">
+    <input id="chatInput" maxlength="300" placeholder="Написать сообщение..." autocomplete="off">
+    <button type="submit">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+    </button>
+  </form>
+
+  <div class="user-panel" id="userPanel"></div>
 </div>
+
+<!-- Кнопка открытия чата -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Открыть чат">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+</button>
 
 <!-- ПРАВАЯ КОЛОНКА: МИНИ-ПРИЛОЖЕНИЯ -->
 <aside class="right-sidebar" id="rightSidebar">
@@ -346,17 +379,13 @@
 
 <!-- Мобильное меню -->
 <div class="mobile-nav">
-  <button onclick="toggleLeftMenu()">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-    Чат
+  <button onclick="toggleRightMenu()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    Меню
   </button>
   <button onclick="document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'})" class="active">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
     Стена
-  </button>
-  <button onclick="toggleRightMenu()">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    Меню
   </button>
 </div>
 
@@ -513,7 +542,6 @@ function currentUser(){
 let adminsData = {};
 let isAdmin = false;
 
-// ИСПРАВЛЕНИЕ: При получении списка админов всегда пересчитываем права
 db.ref('admins').on('value', snap => {
   adminsData = snap.val() || {};
   updateCurrentUser(); 
@@ -654,10 +682,29 @@ function renderUserBlock(){
 }
 
 /* ============================================================
+   УПРАВЛЕНИЕ ОКНОМ ЧАТА
+   ============================================================ */
+function toggleChat() {
+  const win = $('#chatWindow');
+  const fab = $('#chatFab');
+  win.classList.toggle('open');
+  
+  if (win.classList.contains('open')) {
+    fab.classList.add('hidden');
+    $('#chatInput').focus();
+    // Прокрутка вниз при открытии
+    const box = $('#chatMsgs');
+    setTimeout(() => { box.scrollTop = box.scrollHeight; }, 300);
+  } else {
+    fab.classList.remove('hidden');
+  }
+}
+
+/* ============================================================
    СТЕНА
    ============================================================ */
 let postsData = [];
-let postToDelete = null; // Для модалки удаления
+let postToDelete = null;
 
 db.ref('posts').on('value', (snapshot) => {
   postsData = [];
@@ -681,7 +728,6 @@ function toggleLike(id){
   });
 }
 
-// ИСПРАВЛЕНИЕ: Вызов кастомной модалки вместо confirm()
 function showDeleteConfirm(id){
   if (!isAdmin) return;
   postToDelete = id;
@@ -775,7 +821,7 @@ function updateAuthUI(){
 function openSettings() {
   const u = currentUser();
   if(u) $('#avatarInput').value = u.avatar || '';
-  setTheme(document.body.className); // Обновляет подсветку кнопок
+  setTheme(document.body.className); 
   $('#settingsModal').classList.add('open');
 }
 
@@ -814,8 +860,8 @@ $('#saveSettingsBtn').addEventListener('click', () => {
   db.ref('users/' + u.name).update({ avatar: newAvatar }).then(() => {
     localStorage.setItem('portal_avatar', newAvatar);
     renderUserBlock();
-    renderChat(); // Перерисовываем чат с новой аватаркой
-    renderPosts(); // Перерисовываем посты
+    renderChat(); 
+    renderPosts();
     $('#settingsModal').classList.remove('open');
   });
 });
@@ -857,7 +903,7 @@ $('#posts').addEventListener('click', e => {
   if (likeBtn) { toggleLike(likeBtn.dataset.like); return; }
 
   const delBtn = e.target.closest('[data-del]');
-  if (delBtn) { showDeleteConfirm(delBtn.dataset.del); return; } // Вызов новой модалки
+  if (delBtn) { showDeleteConfirm(delBtn.dataset.del); return; }
 
   const toggleBtn = e.target.closest('[data-toggle]');
   if (toggleBtn) {
@@ -876,8 +922,6 @@ $('#posts').addEventListener('submit', e => {
   input.value = '';
 });
 
-// Мобильное управление меню
-function toggleLeftMenu() { $('#leftSidebar').classList.toggle('open'); }
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
 /* ============================================================
