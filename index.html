@@ -265,18 +265,33 @@
   </div>
 </div>
 
+<!-- ================= ПОДКЛЮЧЕНИЕ FIREBASE ================= -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <script>
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ FIREBASE
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBPIwFkqLNsx5iGvU0X2lNdppF0ETLhrW4",
+  authDomain: "testingshi.firebaseapp.com",
+  databaseURL: "https://testingshi-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "testingshi",
+  storageBucket: "testingshi.firebasestorage.app",
+  messagingSenderId: "578680646498",
+  appId: "1:578680646498:web:8b10d8f0d4a0ceece01a3b"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
 /* ============================================================
    УТИЛИТЫ
    ============================================================ */
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-const LS = { users:'portal_v2_users', current:'portal_v2_current', chat:'portal_v2_chat', posts:'portal_v2_posts' };
-
-function load(key, def){ try{ const v = JSON.parse(localStorage.getItem(key)); return v ?? def; }catch{ return def; } }
-function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
 
 function colorFor(name){
   let h = 0;
@@ -298,83 +313,95 @@ function plural(n, one, few, many){
   if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
   return many;
 }
-
-/* ============================================================
-   АККАУНТЫ
-   ============================================================ */
 function hashPass(p){
   let h = 5381;
   for (let i = 0; i < p.length; i++) h = ((h << 5) + h + p.charCodeAt(i)) | 0;
   return 'h' + (h >>> 0).toString(36);
 }
-function getUsers(){ return load(LS.users, {}); }
-function getCurrent(){ return localStorage.getItem(LS.current) || null; }
-function setCurrent(u){ u ? localStorage.setItem(LS.current, u) : localStorage.removeItem(LS.current); }
+
+/* ============================================================
+   АККАУНТЫ (ТЕПЕРЬ В FIREBASE)
+   ============================================================ */
+function getCurrent(){ return localStorage.getItem('portal_current') || null; }
+function setCurrent(u){ u ? localStorage.setItem('portal_current', u) : localStorage.removeItem('portal_current'); }
 function currentUser(){
   const name = getCurrent();
   if (!name) return null;
-  const users = getUsers();
-  if (!users[name]) { setCurrent(null); return null; }
-  return { name, ...users[name] };
+  return { name, joined: Number(localStorage.getItem('portal_joined')) || Date.now() };
 }
 
-function register(name, pass){
-  name = name.trim();
-  if (!/^[A-Za-zА-Яа-яЁё0-9_]{3,16}$/.test(name)) return 'Имя: 3–16 символов (буквы, цифры, _)';
-  if (pass.length < 4) return 'Пароль должен быть не короче 4 символов';
-  const users = getUsers();
-  if (users[name]) return 'Это имя уже занято';
-  users[name] = { pass: hashPass(pass), joined: Date.now() };
-  save(LS.users, users);
-  setCurrent(name);
-  pushSystem(name + ' присоединился к чату 🎉');
-  return null;
+function register(name, pass) {
+  return new Promise((resolve) => {
+    name = name.trim();
+    if (!/^[A-Za-zА-Яа-яЁё0-9_]{3,16}$/.test(name)) return resolve('Имя: 3–16 символов (буквы, цифры, _)');
+    if (pass.length < 4) return resolve('Пароль должен быть не короче 4 символов');
+    
+    db.ref('users/' + name).once('value').then(snap => {
+      if (snap.exists()) return resolve('Это имя уже занято');
+      const userData = { pass: hashPass(pass), joined: Date.now() };
+      db.ref('users/' + name).set(userData).then(() => {
+        setCurrent(name);
+        localStorage.setItem('portal_joined', userData.joined);
+        pushSystem(name + ' присоединился к чату 🎉');
+        resolve(null);
+      });
+    });
+  });
 }
-function login(name, pass){
-  name = name.trim();
-  const u = getUsers()[name];
-  if (!u) return 'Пользователь не найден';
-  if (u.pass !== hashPass(pass)) return 'Неверный пароль';
-  setCurrent(name);
-  return null;
+
+function login(name, pass) {
+  return new Promise((resolve) => {
+    name = name.trim();
+    db.ref('users/' + name).once('value').then(snap => {
+      if (!snap.exists()) return resolve('Пользователь не найден');
+      const user = snap.val();
+      if (user.pass !== hashPass(pass)) return resolve('Неверный пароль');
+      
+      setCurrent(name);
+      localStorage.setItem('portal_joined', user.joined);
+      resolve(null);
+    });
+  });
 }
-function logout(){ setCurrent(null); renderAll(); }
+function logout(){ setCurrent(null); localStorage.removeItem('portal_joined'); renderAll(); }
 
 /* ============================================================
-   ЧАТ
+   ЧАТ (FIREBASE REAL-TIME)
    ============================================================ */
-function getChat(){ return load(LS.chat, []); }
+let chatData = [];
+
+db.ref('chat').limitToLast(100).on('value', (snapshot) => {
+  chatData = [];
+  snapshot.forEach((child) => {
+    chatData.push({ id: child.key, ...child.val() });
+  });
+  renderChat();
+});
 
 function pushSystem(text){
-  const chat = getChat();
-  chat.push({ id:'s'+Date.now()+Math.random(), user:'Портал', text, ts:Date.now(), system:true });
-  save(LS.chat, chat.slice(-200));
-  renderChat();
+  db.ref('chat').push({ user: 'Портал', text, ts: Date.now(), system: true });
 }
-const addSystemMessage = pushSystem;
 
 function sendMessage(text){
   const u = currentUser();
   if (!u) return false;
   text = text.trim();
   if (!text) return false;
-  const chat = getChat();
-  chat.push({ id:'m'+Date.now()+Math.random().toString(36).slice(2,6), user:u.name, text, ts:Date.now() });
-  save(LS.chat, chat.slice(-200));
-  renderChat();
+  db.ref('chat').push({ user: u.name, text, ts: Date.now() });
   return true;
 }
 
 function renderChat(){
-  const chat = getChat();
   const box = $('#chatMsgs');
   const cur = getCurrent();
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
-  if (!chat.length) {
+  
+  if (!chatData.length) {
     box.innerHTML = '<div class="chat-empty">Сообщений пока нет.<br>Зарегистрируйтесь и напишите первым!</div>';
     return;
   }
-  box.innerHTML = chat.map(m => {
+  
+  box.innerHTML = chatData.map(m => {
     const mine = !m.system && m.user === cur;
     const av = m.system
       ? '<div class="av" style="background:#2a2a3f">💬</div>'
@@ -387,11 +414,18 @@ function renderChat(){
       </div>
     </div>`;
   }).join('');
+  
   if (nearBottom || !box.dataset.init) {
     box.scrollTop = box.scrollHeight;
     box.dataset.init = '1';
   }
 }
+
+/* Счетчик пользователей */
+db.ref('users').on('value', (snapshot) => {
+  const count = snapshot.numChildren();
+  $('#chatCount').textContent = count + ' ' + plural(count, 'участник', 'участника', 'участников');
+});
 
 function renderUserBlock(){
   const u = currentUser();
@@ -429,76 +463,85 @@ function renderUserBlock(){
     $('#btnLogout').onclick = logout;
     $('#chatInput').placeholder = 'Написать сообщение...';
   }
-  const count = Object.keys(getUsers()).length;
-  $('#chatCount').textContent = count + ' ' + plural(count, 'участник', 'участника', 'участников');
 }
 
 /* ============================================================
-   СТЕНА
+   СТЕНА (FIREBASE REAL-TIME)
    ============================================================ */
-function getPosts(){ return load(LS.posts, []); }
+let postsData = [];
+
+db.ref('posts').on('value', (snapshot) => {
+  postsData = [];
+  snapshot.forEach((child) => {
+    postsData.push({ id: child.key, ...child.val() });
+  });
+  renderPosts();
+});
 
 function createPost(text){
   const u = currentUser();
   if (!u) return false;
   text = text.trim();
   if (!text) return false;
-  const posts = getPosts();
-  posts.push({
-    id: 'p' + Date.now() + Math.random().toString(36).slice(2,5),
-    user: u.name, text: text.slice(0,1000), ts: Date.now(), likes: [], comments: []
+  db.ref('posts').push({
+    user: u.name, text: text.slice(0,1000), ts: Date.now(), likes: {}, comments: {}
   });
-  save(LS.posts, posts);
-  renderPosts();
   return true;
 }
+
 function toggleLike(id){
   const u = currentUser();
   if (!u) { openAuth(); return; }
-  const posts = getPosts();
-  const p = posts.find(x => x.id === id);
-  if (!p) return;
-  const i = p.likes.indexOf(u.name);
-  if (i >= 0) p.likes.splice(i, 1); else p.likes.push(u.name);
-  save(LS.posts, posts);
-  renderPosts();
+  const likeRef = db.ref(`posts/${id}/likes/${u.name}`);
+  likeRef.once('value').then(snap => {
+    if (snap.exists()) likeRef.remove();
+    else likeRef.set(true);
+  });
 }
+
 function deletePost(id){
   const u = currentUser();
   if (!u) return;
-  const posts = getPosts().filter(p => !(p.id === id && p.user === u.name));
-  save(LS.posts, posts);
-  renderPosts();
+  db.ref('posts/' + id).once('value').then(snap => {
+    if(snap.exists() && snap.val().user === u.name) {
+      db.ref('posts/' + id).remove();
+    }
+  });
 }
+
 function addComment(postId, text){
   const u = currentUser();
   if (!u) { openAuth(); return; }
   text = text.trim();
   if (!text) return;
-  const posts = getPosts();
-  const p = posts.find(x => x.id === postId);
-  if (!p) return;
-  p.comments.push({ id:'c'+Date.now(), user:u.name, text: text.slice(0,300), ts: Date.now() });
-  save(LS.posts, posts);
-  renderPosts();
+  db.ref(`posts/${postId}/comments`).push({
+    user: u.name, text: text.slice(0,300), ts: Date.now()
+  });
 }
 
 function renderPosts(){
-  const posts = getPosts();
   const cur = getCurrent();
   const box = $('#posts');
-  if (!posts.length) {
+  if (!postsData.length) {
     box.innerHTML = '<div class="empty">Пока пусто. Станьте первым, кто напишет на стене ✍️</div>';
     return;
   }
-  box.innerHTML = posts.slice().reverse().map(p => {
-    const liked = cur && p.likes.includes(cur);
+  
+  // Сортируем посты по времени (новые сверху)
+  const sortedPosts = postsData.slice().sort((a, b) => b.ts - a.ts);
+
+  box.innerHTML = sortedPosts.map(p => {
+    const liked = cur && p.likes && p.likes[cur];
+    const likeCount = p.likes ? Object.keys(p.likes).length : 0;
     const isMine = cur === p.user;
-    const comments = p.comments.map(c =>
+    
+    const commentsList = p.comments ? Object.values(p.comments).sort((a,b) => a.ts - b.ts) : [];
+    const comments = commentsList.map(c =>
       `<div class="cm">
          <div class="av" style="background:${colorFor(c.user)}">${esc(initial(c.user))}</div>
          <div><b>${esc(c.user)}</b> <span class="ctext">${esc(c.text)}</span></div>
        </div>`).join('');
+
     return `<article class="post" data-id="${p.id}">
       <header>
         <div class="av" style="background:${colorFor(p.user)}">${esc(initial(p.user))}</div>
@@ -510,8 +553,8 @@ function renderPosts(){
       </header>
       <p class="text">${esc(p.text).replace(/\n/g, '<br>')}</p>
       <footer>
-        <button class="like ${liked?'on':''}" data-like="${p.id}" type="button">${liked?'❤️':'🤍'} ${p.likes.length}</button>
-        <button data-focus="${p.id}" type="button">💬 ${p.comments.length}</button>
+        <button class="like ${liked?'on':''}" data-like="${p.id}" type="button">${liked?'❤️':'🤍'} ${likeCount}</button>
+        <button data-focus="${p.id}" type="button">💬 ${commentsList.length}</button>
       </footer>
       <div class="comments">
         ${comments}
@@ -546,8 +589,8 @@ function updateAuthUI(){
 function openProfile(){
   const u = currentUser();
   if (!u) return;
-  const myPosts = getPosts().filter(p => p.user === u.name).length;
-  const myMsgs  = getChat().filter(m => m.user === u.name && !m.system).length;
+  const myPosts = postsData.filter(p => p.user === u.name).length;
+  const myMsgs  = chatData.filter(m => m.user === u.name && !m.system).length;
   $('#profileBody').innerHTML = `
     <div class="prof-head">
       <div class="av big" style="background:${colorFor(u.name)}">${esc(initial(u.name))}</div>
@@ -885,23 +928,35 @@ $('#posts').addEventListener('submit', e => {
 });
 
 /* ============================================================
-   АВТОРИЗАЦИЯ
+   АВТОРИЗАЦИЯ (АСИНХРОННАЯ)
    ============================================================ */
 $$('#authTabs button').forEach(b => {
   b.addEventListener('click', () => { authMode = b.dataset.tab; updateAuthUI(); });
 });
 $('#authClose').onclick = closeAuth;
 
-$('#authForm').addEventListener('submit', e => {
+$('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('#authUser').value;
   const pass = $('#authPass').value;
-  const err = authMode === 'login' ? login(name, pass) : register(name, pass);
-  if (err) { $('#authErr').textContent = err; return; }
+  const btn = $('#authSubmit');
+  const errEl = $('#authErr');
+  
+  btn.disabled = true;
+  btn.textContent = 'Загрузка...';
+  errEl.textContent = '';
+
+  const err = authMode === 'login' ? await login(name, pass) : await register(name, pass);
+  
+  btn.disabled = false;
+  updateAuthUI();
+
+  if (err) { errEl.textContent = err; return; }
+  
   $('#authUser').value = '';
   $('#authPass').value = '';
   closeAuth();
-  renderAll();
+  renderUserBlock(); // Обновляем блок пользователя
 });
 
 $('#profClose').onclick = closeProfile;
@@ -936,18 +991,6 @@ document.addEventListener('keydown', e => {
 });
 
 /* ============================================================
-   СИНХРОНИЗАЦИЯ МЕЖДУ ВКЛАДКАМИ
-   ============================================================ */
-window.addEventListener('storage', e => {
-  if (e.key === LS.chat)  renderChat();
-  if (e.key === LS.posts) renderPosts();
-  if (e.key === LS.users || e.key === LS.current) { renderUserBlock(); renderPosts(); }
-});
-
-// Обновление «времени» у сообщений/постов каждые 30 сек
-setInterval(() => { renderChat(); renderPosts(); }, 30000);
-
-/* ============================================================
    ИНИЦИАЛИЗАЦИЯ
    ============================================================ */
 function renderAll(){
@@ -956,12 +999,12 @@ function renderAll(){
   renderPosts();
 }
 
-// Приветственное сообщение при первом заходе
-if (!localStorage.getItem(LS.chat)) {
-  save(LS.chat, [
-    { id:'s0', user:'Портал', text:'Добро пожаловать! Зарегистрируйтесь и напишите первое сообщение 👋', ts: Date.now(), system:true }
-  ]);
-}
+// Создаем приветственное сообщение, если база пуста
+db.ref('chat').once('value').then(snap => {
+  if (!snap.exists()) {
+    pushSystem('Добро пожаловать! Зарегистрируйтесь и напишите первое сообщение 👋');
+  }
+});
 
 renderAll();
 render();
