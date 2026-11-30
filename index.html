@@ -217,7 +217,6 @@
       <h2 class="forum-title">📌 Стена сообщества</h2>
       <p class="forum-sub" id="forumSub">Здесь пишут администраторы. Вы можете ставить лайки и комментировать.</p>
       
-      <!-- Блок создания поста (виден только админам) -->
       <div class="composer" id="composer">
         <textarea id="postText" maxlength="1000" placeholder="Что у вас нового?"></textarea>
         <div class="composer-foot">
@@ -271,14 +270,10 @@
   </div>
 </div>
 
-<!-- ПОДКЛЮЧЕНИЕ FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
-/* ============================================================
-   ИНИЦИАЛИЗАЦИЯ FIREBASE
-   ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyBPIwFkqLNsx5iGvU0X2lNdppF0ETLhrW4",
   authDomain: "testingshi.firebaseapp.com",
@@ -292,9 +287,6 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-/* ============================================================
-   УТИЛИТЫ
-   ============================================================ */
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -331,13 +323,19 @@ function currentUser(){
 let adminsData = {};
 let isAdmin = false;
 
-// Слушаем изменения в списке админов в реальном времени
-db.ref('admins').on('value', snap => {
-  adminsData = snap.val() || {};
+// ИСПРАВЛЕНИЕ: Централизованная функция обновления статуса при смене пользователя
+function updateCurrentUser() {
   const u = currentUser();
   isAdmin = !!(u && adminsData[u.name] === true);
   updateRoleUI();
-  renderPosts(); // Перерисовываем посты, чтобы обновить кнопки удаления
+  renderUserBlock();
+  renderPosts();
+}
+
+// Слушаем изменения в списке админов (если админа добавили/удалили в базе)
+db.ref('admins').on('value', snap => {
+  adminsData = snap.val() || {};
+  updateCurrentUser(); // Пересчитываем права
 });
 
 function updateRoleUI() {
@@ -350,7 +348,6 @@ function updateRoleUI() {
   }
 }
 
-// Авторизация
 function register(name, pass) {
   return new Promise((resolve) => {
     name = name.trim();
@@ -363,6 +360,7 @@ function register(name, pass) {
       db.ref('users/' + name).set(userData).then(() => {
         setCurrent(name);
         localStorage.setItem('portal_joined', userData.joined);
+        updateCurrentUser(); // ИСПРАВЛЕНИЕ: обновляем права при входе
         pushSystem(name + ' присоединился к чату 🎉');
         resolve(null);
       });
@@ -379,11 +377,17 @@ function login(name, pass) {
       if (user.pass !== hashPass(pass)) return resolve('Неверный пароль');
       setCurrent(name);
       localStorage.setItem('portal_joined', user.joined);
+      updateCurrentUser(); // ИСПРАВЛЕНИЕ: обновляем права при входе
       resolve(null);
     });
   });
 }
-function logout(){ setCurrent(null); localStorage.removeItem('portal_joined'); renderAll(); }
+
+function logout(){ 
+  setCurrent(null); 
+  localStorage.removeItem('portal_joined'); 
+  updateCurrentUser(); // ИСПРАВЛЕНИЕ: сбрасываем права при выходе
+}
 
 /* ============================================================
    ЧАТ
@@ -588,7 +592,7 @@ function openProfile(){
 function closeProfile(){ $('#profileModal').classList.remove('open'); }
 
 /* ============================================================
-   КАТАЛОГ САЙТОВ (ИСПРАВЛЕНЫ ТЕГИ SCRIPT)
+   КАТАЛОГ САЙТОВ
    ============================================================ */
 const SITES = {
   coffee: {
@@ -618,20 +622,13 @@ const SITES = {
   }
 };
 
-/* ============================================================
-   КАРТОЧКИ
-   ============================================================ */
 const grid = document.getElementById('grid');
 
 const forumCard = document.createElement('button');
 forumCard.className = 'card';
 forumCard.style.setProperty('--g', 'linear-gradient(135deg,#ec4899,#8b5cf6)');
 forumCard.style.animationDelay = '0ms';
-forumCard.innerHTML =
-  '<span class="icon">📌</span>' +
-  '<h3>Стена сообщества</h3>' +
-  '<p>Посты, лайки и комментарии — как в соцсети</p>' +
-  '<span class="go">Перейти →</span>';
+forumCard.innerHTML = '<span class="icon">📌</span><h3>Стена сообщества</h3><p>Посты, лайки и комментарии — как в соцсети</p><span class="go">Перейти →</span>';
 forumCard.addEventListener('click', () => {
   document.getElementById('forum').scrollIntoView({ behavior: 'smooth' });
   setTimeout(() => $('#postText').focus(), 500);
@@ -643,18 +640,11 @@ Object.entries(SITES).forEach(([key, site], i) => {
   card.className = 'card';
   card.style.setProperty('--g', site.color);
   card.style.animationDelay = ((i + 1) * 80) + 'ms';
-  card.innerHTML =
-    '<span class="icon">' + site.icon + '</span>' +
-    '<h3>' + site.title + '</h3>' +
-    '<p>' + site.desc + '</p>' +
-    '<span class="go">Открыть →</span>';
+  card.innerHTML = '<span class="icon">' + site.icon + '</span><h3>' + site.title + '</h3><p>' + site.desc + '</p><span class="go">Открыть →</span>';
   card.addEventListener('click', () => { location.hash = '#/' + key; });
   grid.appendChild(card);
 });
 
-/* ============================================================
-   РОУТЕР
-   ============================================================ */
 const hub   = document.getElementById('hub');
 const view  = document.getElementById('view');
 const frame = document.getElementById('frame');
@@ -689,9 +679,6 @@ function goHome(){
 backBtn.addEventListener('click', goHome);
 window.addEventListener('hashchange', render);
 
-/* ============================================================
-   СОБЫТИЯ ИНТЕРФЕЙСА
-   ============================================================ */
 $('#chatForm').addEventListener('submit', e => {
   e.preventDefault();
   if (!currentUser()) { openAuth(); return; }
@@ -711,14 +698,11 @@ $('#postText').addEventListener('input', () => {
   $('#postHint').textContent = $('#postText').value.length + ' / 1000';
 });
 
-// Клики по элементам постов
 $('#posts').addEventListener('click', e => {
   const likeBtn = e.target.closest('[data-like]');
   if (likeBtn) { toggleLike(likeBtn.dataset.like); return; }
-
   const delBtn = e.target.closest('[data-del]');
   if (delBtn) { deletePost(delBtn.dataset.del); return; }
-
   const toggleBtn = e.target.closest('[data-toggle]');
   if (toggleBtn) {
     const id = toggleBtn.dataset.toggle;
@@ -728,7 +712,6 @@ $('#posts').addEventListener('click', e => {
   }
 });
 
-// Отправка комментария
 $('#posts').addEventListener('submit', e => {
   const form = e.target.closest('.cform');
   if (!form) return;
@@ -764,7 +747,6 @@ $('#authForm').addEventListener('submit', async e => {
   $('#authUser').value = '';
   $('#authPass').value = '';
   closeAuth();
-  renderUserBlock(); 
 });
 
 $('#profClose').onclick = closeProfile;
@@ -791,23 +773,14 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ============================================================
-   ИНИЦИАЛИЗАЦИЯ
-   ============================================================ */
-function renderAll(){
-  renderUserBlock();
-  renderChat();
-  renderPosts();
-  updateRoleUI();
-}
-
+// Инициализация
 db.ref('chat').once('value').then(snap => {
   if (!snap.exists()) {
     pushSystem('Добро пожаловать! Зарегистрируйтесь и напишите первое сообщение 👋');
   }
 });
 
-renderAll();
+updateCurrentUser();
 render();
 </script>
 </body>
