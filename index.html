@@ -93,7 +93,7 @@
   #forum{max-width:900px;margin:84px auto 0}
   .forum-title{font-size:1.55rem;letter-spacing:-.5px;margin-bottom:6px}
   .forum-sub{color:var(--muted);font-size:.92rem;margin-bottom:24px}
-  .composer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:26px}
+  .composer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:26px;display:none} /* Скрыто по умолчанию */
   .composer textarea{width:100%;min-height:82px;resize:vertical;background:transparent;border:0;outline:none;color:#fff;font-size:.95rem;line-height:1.5}
   .composer-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px solid var(--line);padding-top:12px;gap:12px}
   .composer-foot .hint{font-size:.78rem;color:var(--muted)}
@@ -110,7 +110,11 @@
   .post footer button{background:transparent;border:0;color:#8b8ba7;cursor:pointer;font-size:.85rem;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;transition:.15s}
   .post footer button:hover{background:#1c1c2b}
   .post footer button.on{color:#f43f5e}
-  .comments{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:10px}
+  
+  /* Комментарии скрыты по умолчанию */
+  .comments{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:none;grid-template-columns:1fr;gap:10px}
+  .comments.open{display:grid}
+  
   .cm{display:flex;gap:9px;align-items:flex-start}
   .cm .av{width:28px;height:28px;border-radius:9px;font-size:.72rem;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;color:#fff}
   .cm .ctext{font-size:.84rem;color:#c9c9e0;line-height:1.4;word-wrap:break-word}
@@ -183,7 +187,7 @@
 </head>
 <body>
 
-<!-- ================= ЛЕВЫЙ ЧАТ ================= -->
+<!-- ЛЕВЫЙ ЧАТ -->
 <aside id="chatSidebar">
   <div class="sb-head">
     <div class="sb-title">💬 Общий чат</div>
@@ -200,7 +204,7 @@
 <div id="chatBackdrop"></div>
 <button id="chatToggle" title="Открыть чат">💬</button>
 
-<!-- ================= ОСНОВНАЯ ЗОНА ================= -->
+<!-- ОСНОВНАЯ ЗОНА -->
 <div id="mainArea">
   <div id="hub">
     <header>
@@ -212,14 +216,17 @@
 
     <section id="forum">
       <h2 class="forum-title">📌 Стена сообщества</h2>
-      <p class="forum-sub">Постите как в ВК: тексты, лайки, комментарии. Для публикации нужен вход.</p>
-      <div class="composer">
+      <p class="forum-sub" id="forumSub">Здесь пишут администраторы. Вы можете ставить лайки и комментировать.</p>
+      
+      <!-- Блок создания поста (виден только админам) -->
+      <div class="composer" id="composer">
         <textarea id="postText" maxlength="1000" placeholder="Что у вас нового?"></textarea>
         <div class="composer-foot">
           <span class="hint" id="postHint">0 / 1000</span>
           <button class="btn primary" id="postBtn" type="button">Опубликовать</button>
         </div>
       </div>
+      
       <div id="posts"></div>
     </section>
   </div>
@@ -234,7 +241,7 @@
   </div>
 </div>
 
-<!-- ================= МОДАЛКИ ================= -->
+<!-- МОДАЛКИ -->
 <div class="modal" id="authModal">
   <div class="modal-card">
     <button class="modal-close" id="authClose">✕</button>
@@ -265,7 +272,7 @@
   </div>
 </div>
 
-<!-- ================= ПОДКЛЮЧЕНИЕ FIREBASE ================= -->
+<!-- ПОДКЛЮЧЕНИЕ FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -293,11 +300,7 @@ const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function colorFor(name){
-  let h = 0;
-  for (const c of String(name||'?')) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `hsl(${h}, 65%, 52%)`;
-}
+function colorFor(name){ let h=0; for(const c of String(name||'?')) h=(h*31+c.charCodeAt(0))%360; return `hsl(${h}, 65%, 52%)`; }
 function initial(name){ return String(name||'?').trim().charAt(0).toUpperCase() || '?'; }
 function timeAgo(ts){
   const d = Date.now() - ts;
@@ -313,14 +316,10 @@ function plural(n, one, few, many){
   if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
   return many;
 }
-function hashPass(p){
-  let h = 5381;
-  for (let i = 0; i < p.length; i++) h = ((h << 5) + h + p.charCodeAt(i)) | 0;
-  return 'h' + (h >>> 0).toString(36);
-}
+function hashPass(p){ let h=5381; for(let i=0;i<p.length;i++) h=((h<<5)+h+p.charCodeAt(i))|0; return 'h'+(h>>>0).toString(36); }
 
 /* ============================================================
-   АККАУНТЫ (ТЕПЕРЬ В FIREBASE)
+   АККАУНТЫ И РОЛИ
    ============================================================ */
 function getCurrent(){ return localStorage.getItem('portal_current') || null; }
 function setCurrent(u){ u ? localStorage.setItem('portal_current', u) : localStorage.removeItem('portal_current'); }
@@ -330,6 +329,29 @@ function currentUser(){
   return { name, joined: Number(localStorage.getItem('portal_joined')) || Date.now() };
 }
 
+let adminsData = {};
+let isAdmin = false;
+
+// Слушаем изменения в списке админов в реальном времени
+db.ref('admins').on('value', snap => {
+  adminsData = snap.val() || {};
+  const u = currentUser();
+  isAdmin = !!(u && adminsData[u.name] === true);
+  updateRoleUI();
+  renderPosts(); // Перерисовываем посты, чтобы обновить кнопки удаления
+});
+
+function updateRoleUI() {
+  if (isAdmin) {
+    $('#composer').style.display = 'block';
+    $('#forumSub').textContent = 'Вы администратор. Вы можете публиковать посты и удалять любые записи.';
+  } else {
+    $('#composer').style.display = 'none';
+    $('#forumSub').textContent = 'Здесь пишут администраторы. Вы можете ставить лайки и комментировать.';
+  }
+}
+
+// Авторизация
 function register(name, pass) {
   return new Promise((resolve) => {
     name = name.trim();
@@ -356,7 +378,6 @@ function login(name, pass) {
       if (!snap.exists()) return resolve('Пользователь не найден');
       const user = snap.val();
       if (user.pass !== hashPass(pass)) return resolve('Неверный пароль');
-      
       setCurrent(name);
       localStorage.setItem('portal_joined', user.joined);
       resolve(null);
@@ -366,27 +387,19 @@ function login(name, pass) {
 function logout(){ setCurrent(null); localStorage.removeItem('portal_joined'); renderAll(); }
 
 /* ============================================================
-   ЧАТ (FIREBASE REAL-TIME)
+   ЧАТ
    ============================================================ */
 let chatData = [];
-
 db.ref('chat').limitToLast(100).on('value', (snapshot) => {
   chatData = [];
-  snapshot.forEach((child) => {
-    chatData.push({ id: child.key, ...child.val() });
-  });
+  snapshot.forEach((child) => { chatData.push({ id: child.key, ...child.val() }); });
   renderChat();
 });
 
-function pushSystem(text){
-  db.ref('chat').push({ user: 'Портал', text, ts: Date.now(), system: true });
-}
-
+function pushSystem(text){ db.ref('chat').push({ user: 'Портал', text, ts: Date.now(), system: true }); }
 function sendMessage(text){
-  const u = currentUser();
-  if (!u) return false;
-  text = text.trim();
-  if (!text) return false;
+  const u = currentUser(); if (!u) return false;
+  text = text.trim(); if (!text) return false;
   db.ref('chat').push({ user: u.name, text, ts: Date.now() });
   return true;
 }
@@ -395,33 +408,15 @@ function renderChat(){
   const box = $('#chatMsgs');
   const cur = getCurrent();
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
-  
-  if (!chatData.length) {
-    box.innerHTML = '<div class="chat-empty">Сообщений пока нет.<br>Зарегистрируйтесь и напишите первым!</div>';
-    return;
-  }
-  
+  if (!chatData.length) { box.innerHTML = '<div class="chat-empty">Сообщений пока нет.<br>Зарегистрируйтесь и напишите первым!</div>'; return; }
   box.innerHTML = chatData.map(m => {
     const mine = !m.system && m.user === cur;
-    const av = m.system
-      ? '<div class="av" style="background:#2a2a3f">💬</div>'
-      : `<div class="av" style="background:${colorFor(m.user)}">${esc(initial(m.user))}</div>`;
-    return `<div class="msg ${m.system?'system':''} ${mine?'mine':''}">
-      ${av}
-      <div class="body">
-        <div class="meta"><b>${esc(m.user)}</b><time>${timeAgo(m.ts)}</time></div>
-        <div class="txt">${esc(m.text)}</div>
-      </div>
-    </div>`;
+    const av = m.system ? '<div class="av" style="background:#2a2a3f">💬</div>' : `<div class="av" style="background:${colorFor(m.user)}">${esc(initial(m.user))}</div>`;
+    return `<div class="msg ${m.system?'system':''} ${mine?'mine':''}">${av}<div class="body"><div class="meta"><b>${esc(m.user)}</b><time>${timeAgo(m.ts)}</time></div><div class="txt">${esc(m.text)}</div></div></div>`;
   }).join('');
-  
-  if (nearBottom || !box.dataset.init) {
-    box.scrollTop = box.scrollHeight;
-    box.dataset.init = '1';
-  }
+  if (nearBottom || !box.dataset.init) { box.scrollTop = box.scrollHeight; box.dataset.init = '1'; }
 }
 
-/* Счетчик пользователей */
 db.ref('users').on('value', (snapshot) => {
   const count = snapshot.numChildren();
   $('#chatCount').textContent = count + ' ' + plural(count, 'участник', 'участника', 'участников');
@@ -431,34 +426,12 @@ function renderUserBlock(){
   const u = currentUser();
   const el = $('#sbUser');
   if (!u) {
-    el.innerHTML = `
-      <div class="row">
-        <div class="av" style="background:#22222f">?</div>
-        <div style="min-width:0">
-          <div class="name">Вы гость</div>
-          <div class="sub">Войдите, чтобы общаться</div>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn primary" id="btnLogin" type="button">Войти</button>
-        <button class="btn ghost" id="btnRegister" type="button">Регистрация</button>
-      </div>`;
+    el.innerHTML = `<div class="row"><div class="av" style="background:#22222f">?</div><div style="min-width:0"><div class="name">Вы гость</div><div class="sub">Войдите, чтобы общаться</div></div></div><div class="actions"><button class="btn primary" id="btnLogin" type="button">Войти</button><button class="btn ghost" id="btnRegister" type="button">Регистрация</button></div>`;
     $('#btnLogin').onclick = () => openAuth('login');
     $('#btnRegister').onclick = () => openAuth('register');
     $('#chatInput').placeholder = 'Войдите, чтобы писать...';
   } else {
-    el.innerHTML = `
-      <div class="row">
-        <div class="av" style="background:${colorFor(u.name)}">${esc(initial(u.name))}</div>
-        <div style="min-width:0">
-          <div class="name">${esc(u.name)}</div>
-          <div class="sub">с ${new Date(u.joined).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}</div>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn ghost" id="btnProfile" type="button">Профиль</button>
-        <button class="btn ghost" id="btnLogout" type="button">Выйти</button>
-      </div>`;
+    el.innerHTML = `<div class="row"><div class="av" style="background:${colorFor(u.name)}">${esc(initial(u.name))}</div><div style="min-width:0"><div class="name">${esc(u.name)}</div><div class="sub">${isAdmin ? '👑 Администратор' : 'Участник'}</div></div></div><div class="actions"><button class="btn ghost" id="btnProfile" type="button">Профиль</button><button class="btn ghost" id="btnLogout" type="button">Выйти</button></div>`;
     $('#btnProfile').onclick = openProfile;
     $('#btnLogout').onclick = logout;
     $('#chatInput').placeholder = 'Написать сообщение...';
@@ -466,97 +439,72 @@ function renderUserBlock(){
 }
 
 /* ============================================================
-   СТЕНА (FIREBASE REAL-TIME)
+   СТЕНА
    ============================================================ */
 let postsData = [];
-
 db.ref('posts').on('value', (snapshot) => {
   postsData = [];
-  snapshot.forEach((child) => {
-    postsData.push({ id: child.key, ...child.val() });
-  });
+  snapshot.forEach((child) => { postsData.push({ id: child.key, ...child.val() }); });
   renderPosts();
 });
 
 function createPost(text){
-  const u = currentUser();
-  if (!u) return false;
-  text = text.trim();
-  if (!text) return false;
-  db.ref('posts').push({
-    user: u.name, text: text.slice(0,1000), ts: Date.now(), likes: {}, comments: {}
-  });
+  if (!isAdmin) return false; // Защита на уровне кода
+  const u = currentUser(); if (!u) return false;
+  text = text.trim(); if (!text) return false;
+  db.ref('posts').push({ user: u.name, text: text.slice(0,1000), ts: Date.now(), likes: {}, comments: {} });
   return true;
 }
 
 function toggleLike(id){
-  const u = currentUser();
-  if (!u) { openAuth(); return; }
+  const u = currentUser(); if (!u) { openAuth(); return; }
   const likeRef = db.ref(`posts/${id}/likes/${u.name}`);
   likeRef.once('value').then(snap => {
-    if (snap.exists()) likeRef.remove();
-    else likeRef.set(true);
+    if (snap.exists()) likeRef.remove(); else likeRef.set(true);
   });
 }
 
 function deletePost(id){
-  const u = currentUser();
-  if (!u) return;
-  db.ref('posts/' + id).once('value').then(snap => {
-    if(snap.exists() && snap.val().user === u.name) {
-      db.ref('posts/' + id).remove();
-    }
-  });
+  if (!isAdmin) return; // Удалять могут только админы
+  if(confirm('Удалить этот пост?')) {
+    db.ref('posts/' + id).remove();
+  }
 }
 
 function addComment(postId, text){
-  const u = currentUser();
-  if (!u) { openAuth(); return; }
-  text = text.trim();
-  if (!text) return;
-  db.ref(`posts/${postId}/comments`).push({
-    user: u.name, text: text.slice(0,300), ts: Date.now()
-  });
+  const u = currentUser(); if (!u) { openAuth(); return; }
+  text = text.trim(); if (!text) return;
+  db.ref(`posts/${postId}/comments`).push({ user: u.name, text: text.slice(0,300), ts: Date.now() });
 }
 
 function renderPosts(){
   const cur = getCurrent();
   const box = $('#posts');
-  if (!postsData.length) {
-    box.innerHTML = '<div class="empty">Пока пусто. Станьте первым, кто напишет на стене ✍️</div>';
-    return;
-  }
+  if (!postsData.length) { box.innerHTML = '<div class="empty">Пока пусто. Администраторы скоро что-нибудь напишут ✍️</div>'; return; }
   
-  // Сортируем посты по времени (новые сверху)
   const sortedPosts = postsData.slice().sort((a, b) => b.ts - a.ts);
 
   box.innerHTML = sortedPosts.map(p => {
     const liked = cur && p.likes && p.likes[cur];
     const likeCount = p.likes ? Object.keys(p.likes).length : 0;
-    const isMine = cur === p.user;
+    // Кнопка удаления: показываем если это админ (он может удалять любые посты)
+    const canDelete = isAdmin;
     
     const commentsList = p.comments ? Object.values(p.comments).sort((a,b) => a.ts - b.ts) : [];
-    const comments = commentsList.map(c =>
-      `<div class="cm">
-         <div class="av" style="background:${colorFor(c.user)}">${esc(initial(c.user))}</div>
-         <div><b>${esc(c.user)}</b> <span class="ctext">${esc(c.text)}</span></div>
-       </div>`).join('');
+    const comments = commentsList.map(c => `<div class="cm"><div class="av" style="background:${colorFor(c.user)}">${esc(initial(c.user))}</div><div><b>${esc(c.user)}</b> <span class="ctext">${esc(c.text)}</span></div></div>`).join('');
 
     return `<article class="post" data-id="${p.id}">
       <header>
         <div class="av" style="background:${colorFor(p.user)}">${esc(initial(p.user))}</div>
-        <div>
-          <b>${esc(p.user)}</b>
-          <time>${timeAgo(p.ts)}</time>
-        </div>
-        ${isMine ? `<button class="del" data-del="${p.id}" title="Удалить" type="button">✕</button>` : ''}
+        <div><b>${esc(p.user)}</b><time>${timeAgo(p.ts)}</time></div>
+        ${canDelete ? `<button class="del" data-del="${p.id}" title="Удалить" type="button">✕</button>` : ''}
       </header>
       <p class="text">${esc(p.text).replace(/\n/g, '<br>')}</p>
       <footer>
         <button class="like ${liked?'on':''}" data-like="${p.id}" type="button">${liked?'❤️':'🤍'} ${likeCount}</button>
-        <button data-focus="${p.id}" type="button">💬 ${commentsList.length}</button>
+        <button data-toggle="${p.id}" type="button">💬 ${commentsList.length}</button>
       </footer>
-      <div class="comments">
+      <div class="comments" id="comments-${p.id}">
         ${comments}
         <form class="cform" data-cid="${p.id}">
           <input maxlength="300" placeholder="Комментарий..." autocomplete="off">
@@ -571,11 +519,8 @@ function renderPosts(){
    МОДАЛКИ
    ============================================================ */
 let authMode = 'login';
-
 function openAuth(mode = 'login'){
-  authMode = mode;
-  $('#authModal').classList.add('open');
-  updateAuthUI();
+  authMode = mode; $('#authModal').classList.add('open'); updateAuthUI();
   setTimeout(() => $('#authUser').focus(), 60);
 }
 function closeAuth(){ $('#authModal').classList.remove('open'); }
@@ -587,15 +532,29 @@ function updateAuthUI(){
 }
 
 function openProfile(){
-  const u = currentUser();
-  if (!u) return;
+  const u = currentUser(); if (!u) return;
   const myPosts = postsData.filter(p => p.user === u.name).length;
   const myMsgs  = chatData.filter(m => m.user === u.name && !m.system).length;
+  
+  let adminPanel = '';
+  if (isAdmin) {
+    adminPanel = `
+      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line)">
+        <h4 style="margin-bottom:10px;font-size:.95rem">👑 Управление администраторами</h4>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input type="text" id="promoteInput" placeholder="Ник пользователя" style="flex:1;background:#0a0a12;border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:#fff;outline:none">
+          <button class="btn primary" id="promoteBtn" type="button">Назначить</button>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);word-break:break-all;">Текущие админы: ${Object.keys(adminsData).join(', ') || 'нет'}</div>
+      </div>
+    `;
+  }
+
   $('#profileBody').innerHTML = `
     <div class="prof-head">
       <div class="av big" style="background:${colorFor(u.name)}">${esc(initial(u.name))}</div>
       <div>
-        <h3>${esc(u.name)}</h3>
+        <h3>${esc(u.name)} ${isAdmin ? '👑' : ''}</h3>
         <p class="sub">В Портале с ${new Date(u.joined).toLocaleDateString('ru-RU')}</p>
       </div>
     </div>
@@ -603,9 +562,31 @@ function openProfile(){
       <div><b>${myPosts}</b><span>постов</span></div>
       <div><b>${myMsgs}</b><span>сообщений</span></div>
     </div>
-    <button class="btn ghost wide" id="profLogout" type="button">Выйти из аккаунта</button>`;
+    <button class="btn ghost wide" id="profLogout" type="button">Выйти из аккаунта</button>
+    ${adminPanel}
+  `;
+  
   $('#profileModal').classList.add('open');
   $('#profLogout').onclick = () => { closeProfile(); logout(); };
+  
+  // Обработчик кнопки назначения админа
+  if (isAdmin) {
+    $('#promoteBtn').onclick = () => {
+      const targetName = $('#promoteInput').value.trim();
+      if (targetName && targetName !== u.name) {
+        db.ref('users/' + targetName).once('value').then(snap => {
+          if (!snap.exists()) {
+            alert('Пользователь с таким ником не найден');
+            return;
+          }
+          db.ref('admins/' + targetName).set(true).then(() => {
+            $('#promoteInput').value = '';
+            alert(targetName + ' теперь администратор!');
+          });
+        });
+      }
+    };
+  }
 }
 function closeProfile(){ $('#profileModal').classList.remove('open'); }
 
@@ -616,194 +597,27 @@ const SITES = {
   coffee: {
     title: 'Неоновая кофейня', icon: '☕', desc: 'Меню, цены и тёплая атмосфера',
     color: 'linear-gradient(135deg,#fbbf24,#f97316)', url: 'neon-coffee.ru',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-    <style>
-      *{margin:0;padding:0;box-sizing:border-box}
-      body{font-family:Georgia,'Times New Roman',serif;background:#f7efe2;color:#3b2a1a;padding:48px 22px;min-height:100vh}
-      h1{font-size:clamp(2rem,6vw,2.9rem);text-align:center;letter-spacing:2px;color:#5b3a1e}
-      .tag{text-align:center;color:#a1835f;font-style:italic;margin:10px 0 42px}
-      .menu{max-width:620px;margin:0 auto;display:grid;gap:12px}
-      .item{background:#fffdf9;border-radius:14px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 10px rgba(90,60,30,.08);transition:transform .2s,box-shadow .2s}
-      .item:hover{transform:translateX(8px);box-shadow:0 6px 18px rgba(90,60,30,.15)}
-      .n{font-weight:bold;font-size:1.05rem}
-      .d{font-size:.85rem;color:#a1835f;margin-top:3px}
-      .p{font-weight:bold;color:#c47b3e;font-size:1.1rem;white-space:nowrap;margin-left:20px}
-      footer{text-align:center;margin-top:44px;color:#a1835f;font-size:.85rem}
-    </style></head><body>
-      <h1>Неоновая кофейня</h1>
-      <p class="tag">Свежий кофе и тёплая атмосфера с 2019 года</p>
-      <div class="menu">
-        <div class="item"><div><div class="n">Эспрессо</div><div class="d">Двойной, крепкий, бодрящий</div></div><div class="p">180 ₽</div></div>
-        <div class="item"><div><div class="n">Капучино</div><div class="d">Нежная молочная пенка</div></div><div class="p">240 ₽</div></div>
-        <div class="item"><div><div class="n">Латте с лавандой</div><div class="d">Наш фирменный, цветочный</div></div><div class="p">290 ₽</div></div>
-        <div class="item"><div><div class="n">Флэт уайт</div><div class="d">Двойной шот, микропенка</div></div><div class="p">260 ₽</div></div>
-        <div class="item"><div><div class="n">Круассан с миндалём</div><div class="d">Свежая выпечка каждое утро</div></div><div class="p">190 ₽</div></div>
-        <div class="item"><div><div class="n">Чизкейк</div><div class="d">Нью-Йорк, классический</div></div><div class="p">320 ₽</div></div>
-      </div>
-      <footer>ул. Облачная, 12 · ежедневно 8:00–22:00</footer>
-    </body></html>`
+    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Georgia,'Times New Roman',serif;background:#f7efe2;color:#3b2a1a;padding:48px 22px;min-height:100vh}h1{font-size:clamp(2rem,6vw,2.9rem);text-align:center;letter-spacing:2px;color:#5b3a1e}.tag{text-align:center;color:#a1835f;font-style:italic;margin:10px 0 42px}.menu{max-width:620px;margin:0 auto;display:grid;gap:12px}.item{background:#fffdf9;border-radius:14px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 10px rgba(90,60,30,.08);transition:transform .2s,box-shadow .2s}.item:hover{transform:translateX(8px);box-shadow:0 6px 18px rgba(90,60,30,.15)}.n{font-weight:bold;font-size:1.05rem}.d{font-size:.85rem;color:#a1835f;margin-top:3px}.p{font-weight:bold;color:#c47b3e;font-size:1.1rem;white-space:nowrap;margin-left:20px}footer{text-align:center;margin-top:44px;color:#a1835f;font-size:.85rem}</style></head><body><h1>Неоновая кофейня</h1><p class="tag">Свежий кофе и тёплая атмосфера с 2019 года</p><div class="menu"><div class="item"><div><div class="n">Эспрессо</div><div class="d">Двойной, крепкий, бодрящий</div></div><div class="p">180 ₽</div></div><div class="item"><div><div class="n">Капучино</div><div class="d">Нежная молочная пенка</div></div><div class="p">240 ₽</div></div><div class="item"><div><div class="n">Латте с лавандой</div><div class="d">Наш фирменный, цветочный</div></div><div class="p">290 ₽</div></div><div class="item"><div><div class="n">Флэт уайт</div><div class="d">Двойной шот, микропенка</div></div><div class="p">260 ₽</div></div><div class="item"><div><div class="n">Круассан с миндалём</div><div class="d">Свежая выпечка каждое утро</div></div><div class="p">190 ₽</div></div><div class="item"><div><div class="n">Чизкейк</div><div class="d">Нью-Йорк, классический</div></div><div class="p">320 ₽</div></div></div><footer>ул. Облачная, 12 · ежедневно 8:00–22:00</footer></body></html>`
   },
   space: {
     title: 'Космо-блог', icon: '🚀', desc: 'Заметки о звёздах и галактиках',
     color: 'linear-gradient(135deg,#6366f1,#a855f7)', url: 'cosmo-notes.space',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-    <style>
-      *{margin:0;padding:0;box-sizing:border-box}
-      body{font-family:system-ui,-apple-system,sans-serif;color:#e6e6ff;min-height:100vh;padding:52px 22px;background-color:#08031c;
-           background-image:
-             radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent),
-             radial-gradient(1.4px 1.4px at 78% 12%, #c4b5fd, transparent),
-             radial-gradient(1.8px 1.8px at 42% 62%, #fff, transparent),
-             radial-gradient(1.3px 1.3px at 88% 70%, #a5f3fc, transparent),
-             radial-gradient(1.5px 1.5px at 25% 88%, #fff, transparent),
-             radial-gradient(1.2px 1.2px at 62% 35%, #fff, transparent),
-             radial-gradient(900px 600px at 50% -10%, rgba(139,92,246,.28), transparent 70%);}
-      h1{font-size:clamp(1.9rem,5.5vw,2.7rem);text-align:center;background:linear-gradient(100deg,#fff,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
-      .tag{text-align:center;color:#8b8bb0;margin:12px 0 46px;font-size:.95rem}
-      .posts{max-width:660px;margin:0 auto;display:grid;gap:18px}
-      .post{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:24px;transition:transform .22s,border-color .22s,background .22s}
-      .post:hover{transform:translateY(-4px);border-color:rgba(167,139,250,.55);background:rgba(255,255,255,.075)}
-      .date{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:#a78bfa;font-weight:700}
-      .post h2{font-size:1.2rem;margin:9px 0 10px}
-      .post p{color:#a5a5c4;line-height:1.65;font-size:.92rem}
-      .more{display:inline-block;margin-top:14px;color:#22d3ee;font-size:.85rem;font-weight:700}
-    </style></head><body>
-      <h1>Космо-блог</h1>
-      <p class="tag">Заметки о звёздах, галактиках и странностях Вселенной</p>
-      <div class="posts">
-        <div class="post"><div class="date">12 марта</div><h2>Почему небо ночью тёмное?</h2><p>Если звёзд бесконечно много, почему всё небо не светится? Это фотометрический парадокс, и разгадка — в конечности возраста Вселенной.</p><span class="more">Читать →</span></div>
-        <div class="post"><div class="date">28 февраля</div><h2>Нейтронная звезда: ложка весит как гора</h2><p>Вещество в нейтронной звезде сжато так сильно, что чайная ложка его весила бы около миллиарда тонн. И это ещё не предел.</p><span class="more">Читать →</span></div>
-        <div class="post"><div class="date">5 февраля</div><h2>Что такое «тёмный поток»?</h2><p>Скопления галактик, кажется, движутся в одном направлении — за пределы наблюдаемой Вселенной. Гипотез много, ответа пока нет.</p><span class="more">Читать →</span></div>
-      </div>
-    </body></html>`
+    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#e6e6ff;min-height:100vh;padding:52px 22px;background-color:#08031c;background-image:radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent),radial-gradient(1.4px 1.4px at 78% 12%, #c4b5fd, transparent),radial-gradient(1.8px 1.8px at 42% 62%, #fff, transparent),radial-gradient(1.3px 1.3px at 88% 70%, #a5f3fc, transparent),radial-gradient(1.5px 1.5px at 25% 88%, #fff, transparent),radial-gradient(1.2px 1.2px at 62% 35%, #fff, transparent),radial-gradient(900px 600px at 50% -10%, rgba(139,92,246,.28), transparent 70%)}h1{font-size:clamp(1.9rem,5.5vw,2.7rem);text-align:center;background:linear-gradient(100deg,#fff,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}.tag{text-align:center;color:#8b8bb0;margin:12px 0 46px;font-size:.95rem}.posts{max-width:660px;margin:0 auto;display:grid;gap:18px}.post{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:24px;transition:transform .22s,border-color .22s,background .22s}.post:hover{transform:translateY(-4px);border-color:rgba(167,139,250,.55);background:rgba(255,255,255,.075)}.date{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:#a78bfa;font-weight:700}.post h2{font-size:1.2rem;margin:9px 0 10px}.post p{color:#a5a5c4;line-height:1.65;font-size:.92rem}.more{display:inline-block;margin-top:14px;color:#22d3ee;font-size:.85rem;font-weight:700}</style></head><body><h1>Космо-блог</h1><p class="tag">Заметки о звёздах, галактиках и странностях Вселенной</p><div class="posts"><div class="post"><div class="date">12 марта</div><h2>Почему небо ночью тёмное?</h2><p>Если звёзд бесконечно много, почему всё небо не светится? Это фотометрический парадокс, и разгадка — в конечности возраста Вселенной.</p><span class="more">Читать →</span></div><div class="post"><div class="date">28 февраля</div><h2>Нейтронная звезда: ложка весит как гора</h2><p>Вещество в нейтронной звезде сжато так сильно, что чайная ложка его весила бы около миллиарда тонн. И это ещё не предел.</p><span class="more">Читать →</span></div><div class="post"><div class="date">5 февраля</div><h2>Что такое «тёмный поток»?</h2><p>Скопления галактик, кажется, движутся в одном направлении — за пределы наблюдаемой Вселенной. Гипотез много, ответа пока нет.</p><span class="more">Читать →</span></div></div></body></html>`
   },
   pixel: {
     title: 'Пиксель-галерея', icon: '👾', desc: 'Ретро-арт из 8-битных квадратиков',
     color: 'linear-gradient(135deg,#22c55e,#06b6d4)', url: 'pixel-gallery.art',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-    <style>
-      *{margin:0;padding:0;box-sizing:border-box}
-      body{font-family:'Courier New',monospace;background:#0d1117;color:#c9d1d9;min-height:100vh;padding:48px 22px}
-      h1{text-align:center;font-size:clamp(1.7rem,5vw,2.4rem);letter-spacing:3px;color:#39d353;text-transform:uppercase}
-      .tag{text-align:center;color:#6e7681;margin:12px 0 46px;font-size:.85rem}
-      .gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:34px}
-      .art{background:#161b22;border:2px solid #30363d;border-radius:10px;padding:22px;text-align:center;transition:.2s}
-      .art:hover{border-color:#39d353;transform:translateY(-5px);box-shadow:0 12px 30px -12px #39d353}
-      .screen{display:grid;gap:2px;justify-content:center;margin-bottom:14px}
-      .px{width:14px;height:14px;border-radius:2px}
-      .name{font-size:.8rem;color:#8b949e;letter-spacing:2px;text-transform:uppercase}
-    </style></head><body>
-      <h1>Pixel Gallery</h1>
-      <p class="tag">// коллекция 8-битных пришельцев</p>
-      <div class="gallery" id="g"></div>
-      <script>
-        const arts = [
-          { name:'Invader A', color:'#39d353', px:['..X.....X..','...X...X...','..XXXXXXX..','.XX.XXX.XX.','XXXXXXXXXXX','X.XXXXXXX.X','X.X.....X.X','...XX.XX...']},
-          { name:'Invader B', color:'#58a6ff', px:['...X...X...','..XXXXXXX..','.XX.XXX.XX.','XXXXXXXXXXX','X.XXXXXXX.X','X.X.....X.X','..X.....X..','..X.....X..']},
-          { name:'Invader C', color:'#f778ba', px:['..XXXXXXX..','.XXXXXXXXX.','XX.XXX.XXX.','XXXXXXXXXXX','XX.XXXXX.XX','..X.....X..','.X.......X.','...X...X...']}
-        ];
-        const g = document.getElementById('g');
-        arts.forEach(a => {
-          const card = document.createElement('div');
-          card.className = 'art';
-          const scr = document.createElement('div');
-          scr.className = 'screen';
-          scr.style.gridTemplateColumns = 'repeat(' + a.px[0].length + ', 14px)';
-          a.px.forEach(row => {
-            for (const ch of row) {
-              const cell = document.createElement('div');
-              cell.className = 'px';
-              if (ch === 'X') { cell.style.background = a.color; cell.style.boxShadow = '0 0 10px ' + a.color + '66'; }
-              scr.appendChild(cell);
-            }
-          });
-          const nm = document.createElement('div');
-          nm.className = 'name';
-          nm.textContent = a.name;
-          card.appendChild(scr);
-          card.appendChild(nm);
-          g.appendChild(card);
-        });
-      <\/script>
-    </body></html>`
+    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Courier New',monospace;background:#0d1117;color:#c9d1d9;min-height:100vh;padding:48px 22px}h1{text-align:center;font-size:clamp(1.7rem,5vw,2.4rem);letter-spacing:3px;color:#39d353;text-transform:uppercase}.tag{text-align:center;color:#6e7681;margin:12px 0 46px;font-size:.85rem}.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:34px}.art{background:#161b22;border:2px solid #30363d;border-radius:10px;padding:22px;text-align:center;transition:.2s}.art:hover{border-color:#39d353;transform:translateY(-5px);box-shadow:0 12px 30px -12px #39d353}.screen{display:grid;gap:2px;justify-content:center;margin-bottom:14px}.px{width:14px;height:14px;border-radius:2px}.name{font-size:.8rem;color:#8b949e;letter-spacing:2px;text-transform:uppercase}</style></head><body><h1>Pixel Gallery</h1><p class="tag">// коллекция 8-битных пришельцев</p><div class="gallery" id="g"></div><script>const arts=[{name:'Invader A',color:'#39d353',px:['..X.....X..','...X...X...','..XXXXXXX..','.XX.XXX.XX.','XXXXXXXXXXX','X.XXXXXXX.X','X.X.....X.X','...XX.XX...']},{name:'Invader B',color:'#58a6ff',px:['...X...X...','..XXXXXXX..','.XX.XXX.XX.','XXXXXXXXXXX','X.XXXXXXX.X','X.X.....X.X','..X.....X..','..X.....X..']},{name:'Invader C',color:'#f778ba',px:['..XXXXXXX..','.XXXXXXXXX.','XX.XXX.XXX.','XXXXXXXXXXX','XX.XXXXX.XX','..X.....X..','.X.......X.','...X...X...']}];const g=document.getElementById('g');arts.forEach(a=>{const card=document.createElement('div');card.className='art';const scr=document.createElement('div');scr.className='screen';scr.style.gridTemplateColumns='repeat('+a.px[0].length+',14px)';a.px.forEach(row=>{for(const ch of row){const cell=document.createElement('div');cell.className='px';if(ch==='X'){cell.style.background=a.color;cell.style.boxShadow='0 0 10px '+a.color+'66'}scr.appendChild(cell)}});const nm=document.createElement('div');nm.className='name';nm.textContent=a.name;card.appendChild(scr);card.appendChild(nm);g.appendChild(card)})</script></body></html>`
   },
   game: {
     title: 'Мини-игра', icon: '🎯', desc: 'Успей кликнуть по мишени за 20 секунд',
     color: 'linear-gradient(135deg,#ef4444,#f59e0b)', url: 'click-challenge.game',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-    <style>
-      *{margin:0;padding:0;box-sizing:border-box;user-select:none}
-      body{height:100vh;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% 50%,#1b1040,#07030f 75%);display:flex;align-items:center;justify-content:center}
-      #hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:18px 26px;font-size:1.15rem;font-weight:800;letter-spacing:.5px;pointer-events:none}
-      #hud span{color:#facc15}
-      #target{position:absolute;width:74px;height:74px;border-radius:50%;display:none;cursor:pointer;background:radial-gradient(circle at 35% 32%,#fde68a,#f59e0b 45%,#dc2626 100%);box-shadow:0 0 0 6px rgba(250,204,21,.18),0 0 34px rgba(245,158,11,.65);transition:transform .1s}
-      #target:active{transform:scale(.86)}
-      #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:rgba(7,3,15,.85);backdrop-filter:blur(4px)}
-      #start h1{font-size:clamp(1.6rem,6vw,2.4rem);background:linear-gradient(100deg,#fbbf24,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent}
-      #start p{color:#a5a5c4;max-width:340px;line-height:1.6;font-size:.95rem}
-      #start button{font-family:inherit;font-size:1rem;font-weight:800;color:#1a0b00;cursor:pointer;border:0;border-radius:12px;padding:14px 38px;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 10px 26px -10px #f97316;transition:.18s}
-      #start button:hover{transform:translateY(-3px);box-shadow:0 16px 32px -12px #f97316}
-      #start button:active{transform:scale(.96)}
-    </style></head><body>
-      <div id="hud"><div>Очки: <span id="score">0</span></div><div>Время: <span id="time">20</span>с</div></div>
-      <div id="target"></div>
-      <div id="start"><h1>Поймай мишень!</h1><p>Кликай по светящемуся кругу как можно быстрее. У тебя 20 секунд.</p><button id="btn">Начать</button></div>
-      <script>
-        const target=document.getElementById('target'),scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),start=document.getElementById('start'),btn=document.getElementById('btn');
-        let score=0,timeLeft=20,timer=null,running=false;
-        function place(){const s=74,w=innerWidth,h=innerHeight;target.style.left=Math.random()*(w-s-24)+12+'px';target.style.top=Math.random()*(h-s-24)+12+'px';}
-        function startGame(){score=0;timeLeft=20;running=true;scoreEl.textContent='0';timeEl.textContent='20';start.style.display='none';target.style.display='block';place();clearInterval(timer);timer=setInterval(()=>{timeLeft--;timeEl.textContent=timeLeft;if(timeLeft<=0)endGame();},1000);}
-        function endGame(){running=false;clearInterval(timer);target.style.display='none';start.style.display='flex';start.querySelector('h1').textContent='Игра окончена!';start.querySelector('p').textContent='Твой результат: '+score+' очков. Слабо побить?';btn.textContent='Ещё раз';}
-        target.addEventListener('click',e=>{e.stopPropagation();if(!running)return;score++;scoreEl.textContent=score;place();});
-        btn.addEventListener('click',startGame);
-      <\/script>
-    </body></html>`
+    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{height:100vh;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% 50%,#1b1040,#07030f 75%);display:flex;align-items:center;justify-content:center}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:18px 26px;font-size:1.15rem;font-weight:800;letter-spacing:.5px;pointer-events:none}#hud span{color:#facc15}#target{position:absolute;width:74px;height:74px;border-radius:50%;display:none;cursor:pointer;background:radial-gradient(circle at 35% 32%,#fde68a,#f59e0b 45%,#dc2626 100%);box-shadow:0 0 0 6px rgba(250,204,21,.18),0 0 34px rgba(245,158,11,.65);transition:transform .1s}#target:active{transform:scale(.86)}#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:rgba(7,3,15,.85);backdrop-filter:blur(4px)}#start h1{font-size:clamp(1.6rem,6vw,2.4rem);background:linear-gradient(100deg,#fbbf24,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent}#start p{color:#a5a5c4;max-width:340px;line-height:1.6;font-size:.95rem}#start button{font-family:inherit;font-size:1rem;font-weight:800;color:#1a0b00;cursor:pointer;border:0;border-radius:12px;padding:14px 38px;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 10px 26px -10px #f97316;transition:.18s}#start button:hover{transform:translateY(-3px);box-shadow:0 16px 32px -12px #f97316}#start button:active{transform:scale(.96)}</style></head><body><div id="hud"><div>Очки: <span id="score">0</span></div><div>Время: <span id="time">20</span>с</div></div><div id="target"></div><div id="start"><h1>Поймай мишень!</h1><p>Кликай по светящемуся кругу как можно быстрее. У тебя 20 секунд.</p><button id="btn">Начать</button></div><script>const target=document.getElementById('target'),scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),start=document.getElementById('start'),btn=document.getElementById('btn');let score=0,timeLeft=20,timer=null,running=false;function place(){const s=74,w=innerWidth,h=innerHeight;target.style.left=Math.random()*(w-s-24)+12+'px';target.style.top=Math.random()*(h-s-24)+12+'px'}function startGame(){score=0;timeLeft=20;running=true;scoreEl.textContent='0';timeEl.textContent='20';start.style.display='none';target.style.display='block';place();clearInterval(timer);timer=setInterval(()=>{timeLeft--;timeEl.textContent=timeLeft;if(timeLeft<=0)endGame()},1000)}function endGame(){running=false;clearInterval(timer);target.style.display='none';start.style.display='flex';start.querySelector('h1').textContent='Игра окончена!';start.querySelector('p').textContent='Твой результат: '+score+' очков. Слабо побить?';btn.textContent='Ещё раз'}target.addEventListener('click',e=>{e.stopPropagation();if(!running)return;score++;scoreEl.textContent=score;place()});btn.addEventListener('click',startGame);</script></body></html>`
   },
   portfolio: {
     title: 'Портфолио', icon: '💼', desc: 'Навыки, проекты и контакты',
     color: 'linear-gradient(135deg,#0ea5e9,#8b5cf6)', url: 'alex-dev.pw',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-    <style>
-      *{margin:0;padding:0;box-sizing:border-box}
-      body{font-family:system-ui,-apple-system,sans-serif;background:#0f1220;color:#e2e8f0;min-height:100vh;padding:56px 22px}
-      .wrap{max-width:680px;margin:0 auto}
-      .hero{display:flex;align-items:center;gap:22px;margin-bottom:46px;flex-wrap:wrap}
-      .ava{width:88px;height:88px;border-radius:26px;flex-shrink:0;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 12px 34px -12px #8b5cf6}
-      .hero h1{font-size:1.9rem;letter-spacing:-.5px}
-      .hero p{color:#94a3b8;margin-top:6px;font-size:.95rem}
-      h2{font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin:38px 0 16px}
-      .skill{margin-bottom:15px}
-      .skill .top{display:flex;justify-content:space-between;font-size:.87rem;margin-bottom:7px}
-      .skill .top b{color:#94a3b8;font-weight:600}
-      .bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden}
-      .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);animation:grow 1.1s cubic-bezier(.2,.8,.3,1) forwards;transform-origin:left;transform:scaleX(0)}
-      @keyframes grow{to{transform:scaleX(1)}}
-      .projects{display:grid;gap:14px}
-      .proj{background:#161a2e;border:1px solid #232a45;border-radius:14px;padding:18px 20px;transition:.2s}
-      .proj:hover{border-color:#8b5cf6;transform:translateX(6px)}
-      .proj h3{font-size:1rem;margin-bottom:6px}
-      .proj p{font-size:.87rem;color:#94a3b8;line-height:1.5}
-      .contact{margin-top:44px;display:flex;gap:10px;flex-wrap:wrap}
-      .contact a{color:#38bdf8;text-decoration:none;font-size:.88rem;font-weight:600;border:1px solid #1e293b;border-radius:10px;padding:10px 18px;transition:.2s}
-      .contact a:hover{background:#1e293b;border-color:#38bdf8}
-    </style></head><body>
-      <div class="wrap">
-        <div class="hero"><div class="ava">👨‍💻</div><div><h1>Алексей Дев</h1><p>Frontend-разработчик · интерфейсы, которые приятно трогать</p></div></div>
-        <h2>Навыки</h2>
-        <div class="skill"><div class="top"><span>HTML / CSS</span><b>95%</b></div><div class="bar"><i style="width:95%"></i></div></div>
-        <div class="skill"><div class="top"><span>JavaScript</span><b>88%</b></div><div class="bar"><i style="width:88%"></i></div></div>
-        <div class="skill"><div class="top"><span>React</span><b>80%</b></div><div class="bar"><i style="width:80%"></i></div></div>
-        <div class="skill"><div class="top"><span>Дизайн UI</span><b>72%</b></div><div class="bar"><i style="width:72%"></i></div></div>
-        <h2>Проекты</h2>
-        <div class="projects">
-          <div class="proj"><h3>Портал «Сайт в сайте»</h3><p>Хаб с изолированными мини-сайтами на iframe и маршрутизацией по хешу.</p></div>
-          <div class="proj"><h3>Pixel Gallery</h3><p>Генератор 8-битных спрайтов из текстовых шаблонов на CSS Grid.</p></div>
-          <div class="proj"><h3>Click Challenge</h3><p>Аркадная мини-игра на 20 секунд с реакцией и счётом.</p></div>
-        </div>
-        <h2>Контакты</h2>
-        <div class="contact"><a href="#" onclick="return false">✉️ Почта</a><a href="#" onclick="return false">💬 Telegram</a><a href="#" onclick="return false">🐙 GitHub</a></div>
-      </div>
-    </body></html>`
+    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f1220;color:#e2e8f0;min-height:100vh;padding:56px 22px}.wrap{max-width:680px;margin:0 auto}.hero{display:flex;align-items:center;gap:22px;margin-bottom:46px;flex-wrap:wrap}.ava{width:88px;height:88px;border-radius:26px;flex-shrink:0;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 12px 34px -12px #8b5cf6}.hero h1{font-size:1.9rem;letter-spacing:-.5px}.hero p{color:#94a3b8;margin-top:6px;font-size:.95rem}h2{font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:#64748b;margin:38px 0 16px}.skill{margin-bottom:15px}.skill .top{display:flex;justify-content:space-between;font-size:.87rem;margin-bottom:7px}.skill .top b{color:#94a3b8;font-weight:600}.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#8b5cf6);animation:grow 1.1s cubic-bezier(.2,.8,.3,1) forwards;transform-origin:left;transform:scaleX(0)}@keyframes grow{to{transform:scaleX(1)}}.projects{display:grid;gap:14px}.proj{background:#161a2e;border:1px solid #232a45;border-radius:14px;padding:18px 20px;transition:.2s}.proj:hover{border-color:#8b5cf6;transform:translateX(6px)}.proj h3{font-size:1rem;margin-bottom:6px}.proj p{font-size:.87rem;color:#94a3b8;line-height:1.5}.contact{margin-top:44px;display:flex;gap:10px;flex-wrap:wrap}.contact a{color:#38bdf8;text-decoration:none;font-size:.88rem;font-weight:600;border:1px solid #1e293b;border-radius:10px;padding:10px 18px;transition:.2s}.contact a:hover{background:#1e293b;border-color:#38bdf8}</style></head><body><div class="wrap"><div class="hero"><div class="ava">👨‍💻</div><div><h1>Алексей Дев</h1><p>Frontend-разработчик · интерфейсы, которые приятно трогать</p></div></div><h2>Навыки</h2><div class="skill"><div class="top"><span>HTML / CSS</span><b>95%</b></div><div class="bar"><i style="width:95%"></i></div></div><div class="skill"><div class="top"><span>JavaScript</span><b>88%</b></div><div class="bar"><i style="width:88%"></i></div></div><div class="skill"><div class="top"><span>React</span><b>80%</b></div><div class="bar"><i style="width:80%"></i></div></div><div class="skill"><div class="top"><span>Дизайн UI</span><b>72%</b></div><div class="bar"><i style="width:72%"></i></div></div><h2>Проекты</h2><div class="projects"><div class="proj"><h3>Портал «Сайт в сайте»</h3><p>Хаб с изолированными мини-сайтами на iframe и маршрутизацией по хешу.</p></div><div class="proj"><h3>Pixel Gallery</h3><p>Генератор 8-битных спрайтов из текстовых шаблонов на CSS Grid.</p></div><div class="proj"><h3>Click Challenge</h3><p>Аркадная мини-игра на 20 секунд с реакцией и счётом.</p></div></div><h2>Контакты</h2><div class="contact"><a href="#" onclick="return false">✉️ Почта</a><a href="#" onclick="return false">💬 Telegram</a><a href="#" onclick="return false">🐙 GitHub</a></div></div></body></html>`
   }
 };
 
@@ -879,7 +693,7 @@ backBtn.addEventListener('click', goHome);
 window.addEventListener('hashchange', render);
 
 /* ============================================================
-   ЧАТ: ОТПРАВКА
+   СОБЫТИЯ ИНТЕРФЕЙСА
    ============================================================ */
 $('#chatForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -888,9 +702,6 @@ $('#chatForm').addEventListener('submit', e => {
   if (sendMessage(input.value)) input.value = '';
 });
 
-/* ============================================================
-   СТЕНА: ПУБЛИКАЦИЯ И ДЕЛЕГИРОВАНИЕ
-   ============================================================ */
 $('#postBtn').addEventListener('click', () => {
   if (!currentUser()) { openAuth(); return; }
   if (createPost($('#postText').value)) {
@@ -909,12 +720,14 @@ $('#posts').addEventListener('click', e => {
   if (likeBtn) { toggleLike(likeBtn.dataset.like); return; }
 
   const delBtn = e.target.closest('[data-del]');
-  if (delBtn) { if (confirm('Удалить этот пост?')) deletePost(delBtn.dataset.del); return; }
+  if (delBtn) { deletePost(delBtn.dataset.del); return; }
 
-  const focusBtn = e.target.closest('[data-focus]');
-  if (focusBtn) {
-    const input = focusBtn.closest('.post').querySelector('.cform input');
-    if (input) input.focus();
+  const toggleBtn = e.target.closest('[data-toggle]');
+  if (toggleBtn) {
+    const id = toggleBtn.dataset.toggle;
+    const box = document.getElementById('comments-' + id);
+    if (box) box.classList.toggle('open');
+    return;
   }
 });
 
@@ -925,11 +738,9 @@ $('#posts').addEventListener('submit', e => {
   e.preventDefault();
   const input = form.querySelector('input');
   addComment(form.dataset.cid, input.value);
+  input.value = '';
 });
 
-/* ============================================================
-   АВТОРИЗАЦИЯ (АСИНХРОННАЯ)
-   ============================================================ */
 $$('#authTabs button').forEach(b => {
   b.addEventListener('click', () => { authMode = b.dataset.tab; updateAuthUI(); });
 });
@@ -956,19 +767,15 @@ $('#authForm').addEventListener('submit', async e => {
   $('#authUser').value = '';
   $('#authPass').value = '';
   closeAuth();
-  renderUserBlock(); // Обновляем блок пользователя
+  renderUserBlock(); 
 });
 
 $('#profClose').onclick = closeProfile;
 
-// Клик по фону закрывает модалки
 $$('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
 });
 
-/* ============================================================
-   МОБИЛЬНЫЙ ЧАТ
-   ============================================================ */
 function setChatOpen(open){
   $('#chatSidebar').classList.toggle('open', open);
   $('#chatBackdrop').classList.toggle('open', open);
@@ -978,9 +785,6 @@ $('#chatToggle').onclick  = () => setChatOpen(true);
 $('#sbClose').onclick     = () => setChatOpen(false);
 $('#chatBackdrop').onclick = () => setChatOpen(false);
 
-/* ============================================================
-   ГОРЯЧИЕ КЛАВИШИ
-   ============================================================ */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if ($('#authModal').classList.contains('open')) return closeAuth();
@@ -997,9 +801,9 @@ function renderAll(){
   renderUserBlock();
   renderChat();
   renderPosts();
+  updateRoleUI();
 }
 
-// Создаем приветственное сообщение, если база пуста
 db.ref('chat').once('value').then(snap => {
   if (!snap.exists()) {
     pushSystem('Добро пожаловать! Зарегистрируйтесь и напишите первое сообщение 👋');
