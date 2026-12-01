@@ -19,7 +19,7 @@
     --danger: #ef4444;
     --input-bg: #0a0a0f;
     --shadow: 0 10px 40px -10px rgba(0,0,0,.6);
-    --baskevichi: #ef4444;
+    --baskevichi: #ef4444; /* Красный цвет роли */
   }
 
   body.light {
@@ -103,6 +103,7 @@
   .sb-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--card); }
   .sb-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
   
+  /* Вкладки чата */
   .chat-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--input-bg); }
   .chat-tab { flex: 1; padding: 10px; background: transparent; border: 0; color: var(--text-muted); font-weight: 600; font-size: .85rem; cursor: pointer; transition: .2s; border-bottom: 2px solid transparent; }
   .chat-tab:hover { color: var(--text); }
@@ -122,6 +123,7 @@
   .msg .txt { font-size: .88rem; line-height: 1.4; word-wrap: break-word; }
   .msg.mine .meta b { color: var(--accent); }
   
+  /* Стили для Баскевичей */
   .msg.baskevichi .meta b { color: var(--baskevichi); }
   .msg.mine.baskevichi .meta b { color: var(--baskevichi); }
 
@@ -143,28 +145,6 @@
   .chat-fab { position: fixed; bottom: 20px; left: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4); border: 0; cursor: pointer; z-index: 95; transition: transform .2s, background .2s; }
   .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
   .chat-fab.hidden { transform: scale(0); pointer-events: none; }
-
-  /* ================= ГОЛОСОВОЙ ЧАТ ================= */
-  .voice-modal { position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 110; }
-  .voice-modal.open { display: flex; animation: fadeIn .2s ease; }
-  .voice-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; width: 100%; max-width: 450px; padding: 30px; text-align: center; position: relative; }
-  .voice-card h2 { margin-bottom: 20px; }
-  .voice-status { font-size: .9rem; color: var(--text-muted); margin-bottom: 24px; font-weight: 600; }
-  .voice-status.connected { color: #10b981; }
-  .voice-users { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; min-height: 60px; }
-  .voice-user { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 60px; }
-  .voice-user img { width: 44px; height: 44px; border-radius: 50%; background: var(--border); }
-  .voice-user span { font-size: .75rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
-  .voice-user.speaking img { box-shadow: 0 0 0 3px var(--accent); }
-  .voice-controls { display: flex; gap: 16px; justify-content: center; }
-  .voice-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
-  .voice-btn.mic { background: var(--border); color: var(--text); }
-  .voice-btn.mic.muted { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-  .voice-btn.leave { background: var(--danger); color: #fff; }
-  .voice-btn:hover { transform: scale(1.05); }
-
-  /* Аудио контейнер (скрыт, но активен) */
-  #audioContainer { position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; }
 
   /* ================= ПРАВАЯ КОЛОНКА ================= */
   .right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 72px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0; overflow: hidden; transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 60; }
@@ -257,9 +237,6 @@
       Чат
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <button class="icon-btn" onclick="openVoiceModal()" title="Голосовой чат" style="color:var(--accent)">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-      </button>
       <span id="chatCount" style="font-size: .75rem; color: var(--text-muted);">0</span>
       <button class="icon-btn" onclick="toggleChat()" title="Закрыть">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -267,6 +244,7 @@
     </div>
   </div>
   
+  <!-- Вкладки чата -->
   <div class="chat-tabs">
     <button class="chat-tab active" data-tab="general" onclick="switchChatTab('general')">Общий</button>
     <button class="chat-tab baskevichi-tab" id="baskevichiTab" data-tab="baskevichi" onclick="switchChatTab('baskevichi')" style="display:none;">Баскевичи</button>
@@ -287,45 +265,6 @@
 <button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Открыть чат">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </button>
-
-<!-- МОДАЛКА ГОЛОСОВОГО ЧАТА -->
-<div class="voice-modal" id="voiceModal">
-  <div class="voice-card">
-    <h2 id="voiceTitle">Голосовой чат</h2>
-    
-    <div class="tabs" id="voiceTabs" style="margin-bottom:20px;">
-      <button data-tab="general" class="active" onclick="switchVoiceTab('general')">Общий</button>
-      <button data-tab="baskevichi" id="voiceBaskTab" onclick="switchVoiceTab('baskevichi')" style="display:none;">Баскевичи</button>
-    </div>
-
-    <div class="voice-status" id="voiceStatus">Не подключено</div>
-    <div class="voice-users" id="voiceUsers"></div>
-    
-    <div class="voice-controls" id="voiceControls" style="display:none;">
-      <button class="voice-btn mic" id="micBtn" onclick="toggleMic()">
-        <svg id="micIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" y1="19" x2="12" y2="23"></line>
-          <line x1="8" y1="23" x2="16" y2="23"></line>
-        </svg>
-      </button>
-      
-      <button class="voice-btn leave" onclick="leaveVoice()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-      </button>
-    </div>
-
-    <button class="btn primary wide" id="joinVoiceBtn" onclick="joinVoice()" style="margin-top:20px;">Подключиться</button>
-    
-    <div id="audioBlockedHint" style="display:none; margin-top:20px;">
-      <button class="btn primary wide" onclick="forceAudioPlay()" style="animation: pulse 2s infinite;">🔊 ВКЛЮЧИТЬ ЗВУК</button>
-    </div>
-  </div>
-</div>
-
-<!-- АУДИО ЭЛЕМЕНТЫ (вне модалки, чтобы браузер не блокировал) -->
-<div id="audioContainer"></div>
 
 <!-- ПРАВАЯ КОЛОНКА -->
 <aside class="right-sidebar" id="rightSidebar">
@@ -380,7 +319,7 @@
   <div class="view-content" id="viewContent"></div>
 </div>
 
-<!-- МОДАЛКИ АВТОРИЗАЦИИ И НАСТРОЕК -->
+<!-- МОДАЛКИ -->
 <div class="modal" id="authModal">
   <div class="modal-card">
     <button class="modal-close" id="authClose">
@@ -429,6 +368,7 @@
     
     <button class="btn primary wide" id="saveSettingsBtn" style="margin-top:10px;">Сохранить</button>
     
+    <!-- Панель админа -->
     <div id="adminPanel" style="display:none;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
       <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">👑 Администраторы</label>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
@@ -532,7 +472,6 @@ function updateCurrentUser() {
   
   if (!isBaskevichi && currentChatTab === 'baskevichi') {
     currentChatTab = 'general';
-    if(voiceRoomId) leaveVoice();
   }
   
   updateRoleUI();
@@ -560,14 +499,6 @@ function updateRoleUI() {
   document.querySelectorAll('.chat-tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === currentChatTab);
   });
-
-  const vBaskTab = $('#voiceBaskTab');
-  if (isBaskevichi) {
-    vBaskTab.style.display = 'block';
-  } else {
-    vBaskTab.style.display = 'none';
-    if (voiceRoomId === 'baskevichi') leaveVoice();
-  }
 }
 
 function register(name, pass) {
@@ -613,7 +544,6 @@ function logout(){
   localStorage.removeItem('portal_joined');
   localStorage.removeItem('portal_avatar');
   currentChatTab = 'general';
-  if(voiceRoomId) leaveVoice();
   updateCurrentUser(); 
 }
 
@@ -956,308 +886,6 @@ $('#posts').addEventListener('submit', e => {
 });
 
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
-
-/* ============================================================
-   ГОЛОСОВОЙ ЧАТ (WEBRTC - МАКСИМАЛЬНО НАДЕЖНАЯ ВЕРСИЯ)
-   ============================================================ */
-const voiceModal = document.getElementById('voiceModal');
-const joinBtn = document.getElementById('joinVoiceBtn');
-const voiceControls = document.getElementById('voiceControls');
-const voiceUsersContainer = document.getElementById('voiceUsers');
-const voiceStatus = document.getElementById('voiceStatus');
-const audioBlockedHint = document.getElementById('audioBlockedHint');
-
-let localStream = null;
-let voiceRoomId = null;
-let peerConnections = {};
-let currentVoiceTab = 'general';
-let isMuted = false;
-let pendingCandidates = {}; // Очередь для ICE-кандидатов
-let remoteStreams = {}; // Для принудительного воспроизведения
-
-// Используем TURN сервера, чтобы пробить NAT (роутеры)
-const rtcConfig = { 
-  iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' },
-    {
-      urls: "turn:openrelay.metered.ca:80",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    {
-      urls: "turn:openrelay.metered.ca:443",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    }
-  ],
-  iceCandidatePoolSize: 10
-};
-
-function openVoiceModal() {
-  if (!currentUser()) { openAuth(); return; }
-  voiceModal.classList.add('open');
-  switchVoiceTab(currentVoiceTab);
-}
-
-function switchVoiceTab(tab) {
-  if (tab === 'baskevichi' && !isBaskevichi) return;
-  currentVoiceTab = tab;
-  document.querySelectorAll('#voiceTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  if (voiceRoomId) leaveVoice();
-}
-
-async function joinVoice() {
-  const u = currentUser();
-  if (!u) return;
-  
-  voiceRoomId = currentVoiceTab;
-  joinBtn.style.display = 'none';
-  voiceControls.style.display = 'flex';
-  voiceStatus.textContent = 'Запрос доступа к микрофону...';
-  voiceUsersContainer.innerHTML = '';
-  audioBlockedHint.style.display = 'none';
-
-  try {
-    // Получаем микрофон с шумоподавлением
-    localStream = await navigator.mediaDevices.getUserMedia({ 
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, 
-      video: false 
-    });
-    
-    voiceStatus.textContent = 'Подключение к комнате...';
-
-    // Регистрируемся в комнате
-    const myRef = db.ref(`voice_signals/${voiceRoomId}/users/${u.name}`);
-    await myRef.set({ joined: Date.now() });
-    myRef.onDisconnect().remove();
-
-    // Слушаем пользователей в комнате
-    db.ref(`voice_signals/${voiceRoomId}/users`).on('child_added', snap => {
-      const peerId = snap.key;
-      if (peerId !== u.name && !peerConnections[peerId]) {
-        // Инициатор — тот, чье имя "меньше" (чтобы не было гонки)
-        const isInitiator = u.name < peerId;
-        createPeerConnection(peerId, isInitiator);
-      }
-      renderVoiceUsers();
-    });
-
-    db.ref(`voice_signals/${voiceRoomId}/users`).on('child_removed', snap => {
-      const peerId = snap.key;
-      closePeerConnection(peerId);
-      renderVoiceUsers();
-    });
-
-    // Слушаем личные сигналы (Offer/Answer/Candidates)
-    db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).on('child_added', async snap => {
-      const senderId = snap.key;
-      const signalData = snap.val();
-      const pc = peerConnections[senderId];
-      if (!pc) return;
-
-      try {
-        if (signalData.offer) {
-          await pc.setRemoteDescription(new RTCSessionDescription(signalData.offer));
-          await processPendingCandidates(senderId);
-          
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          db.ref(`voice_signals/${voiceRoomId}/signals/${senderId}/${u.name}`).set({ answer });
-        } 
-        else if (signalData.answer) {
-          await pc.setRemoteDescription(new RTCSessionDescription(signalData.answer));
-          await processPendingCandidates(senderId);
-        } 
-        else if (signalData.candidate) {
-          if (pc.remoteDescription && pc.remoteDescription.type) {
-            await pc.addIceCandidate(new RTCIceCandidate(signalData.candidate));
-          } else {
-            if(!pendingCandidates[senderId]) pendingCandidates[senderId] = [];
-            pendingCandidates[senderId].push(signalData.candidate);
-          }
-        }
-      } catch (err) {
-        console.error("Ошибка сигнала:", err);
-      }
-    });
-
-    voiceStatus.textContent = 'Вы в голосовом чате';
-    toggleMic();
-
-  } catch (err) {
-    console.error(err);
-    voiceStatus.textContent = 'Ошибка доступа к микрофону';
-    leaveVoice();
-  }
-}
-
-async function processPendingCandidates(peerId) {
-  const pc = peerConnections[peerId];
-  if (pendingCandidates[peerId]) {
-    for (const cand of pendingCandidates[peerId]) {
-      try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
-    }
-    pendingCandidates[peerId] = [];
-  }
-}
-
-async function createPeerConnection(peerId, isInitiator) {
-  const u = currentUser();
-  const pc = new RTCPeerConnection(rtcConfig);
-  peerConnections[peerId] = pc;
-
-  localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-
-  // Создаем аудиоэлемент в body (чтобы не блокировался)
-  let audio = document.getElementById('audio-' + peerId);
-  if (!audio) {
-    audio = document.createElement('audio');
-    audio.id = 'audio-' + peerId;
-    audio.autoplay = true;
-    audio.setAttribute('playsinline', 'true');
-    document.getElementById('audioContainer').appendChild(audio);
-  }
-
-  pc.ontrack = (event) => {
-    remoteStreams[peerId] = event.streams[0];
-    audio.srcObject = event.streams[0];
-    forceAudioPlay(); // Пытаемся включить звук
-  };
-
-  // Отправляем свои ICE-кандидаты
-  pc.onicecandidate = (event) => {
-    if (event.candidate) {
-      db.ref(`voice_signals/${voiceRoomId}/signals/${peerId}/${u.name}`).set({ candidate: event.candidate });
-    }
-  };
-
-  pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'connected') {
-      voiceStatus.textContent = 'Соединение установлено';
-      voiceStatus.classList.add('connected');
-    } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-      voiceStatus.textContent = 'Соединение потеряно...';
-      voiceStatus.classList.remove('connected');
-    }
-  };
-
-  if (isInitiator) {
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    db.ref(`voice_signals/${voiceRoomId}/signals/${peerId}/${u.name}`).set({ offer });
-  }
-}
-
-function forceAudioPlay() {
-  let allPlayed = true;
-  Object.keys(remoteStreams).forEach(peerId => {
-    const audio = document.getElementById('audio-' + peerId);
-    if (audio && audio.paused) {
-      audio.play().catch(err => {
-        allPlayed = false;
-      });
-    }
-  });
-  
-  if (!allPlayed) {
-    audioBlockedHint.style.display = 'block';
-  } else {
-    audioBlockedHint.style.display = 'none';
-  }
-}
-
-function renderVoiceUsers() {
-  const activeUsers = Object.keys(peerConnections).concat(currentUser().name);
-  voiceUsersContainer.innerHTML = activeUsers.map(name => `
-    <div class="voice-user ${name === currentUser().name ? 'speaking' : ''}">
-      <img src="${getAvatar(name)}" alt="">
-      <span>${esc(name)}</span>
-    </div>
-  `).join('');
-}
-
-function toggleMic() {
-  if (!localStream) return;
-  isMuted = !isMuted;
-  localStream.getAudioTracks()[0].enabled = !isMuted;
-  
-  const btn = document.getElementById('micBtn');
-  const icon = document.getElementById('micIcon');
-  
-  if (isMuted) {
-    btn.classList.add('muted');
-    icon.innerHTML = `
-      <line x1="1" y1="1" x2="23" y2="23"></line>
-      <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
-      <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
-      <line x1="12" y1="19" x2="12" y2="23"></line>
-      <line x1="8" y1="23" x2="16" y2="23"></line>
-    `;
-  } else {
-    btn.classList.remove('muted');
-    icon.innerHTML = `
-      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-      <line x1="12" y1="19" x2="12" y2="23"></line>
-      <line x1="8" y1="23" x2="16" y2="23"></line>
-    `;
-  }
-}
-
-function closePeerConnection(peerId) {
-  if (peerConnections[peerId]) {
-    peerConnections[peerId].close();
-    delete peerConnections[peerId];
-  }
-  delete pendingCandidates[peerId];
-  delete remoteStreams[peerId];
-  const audioEl = document.getElementById('audio-' + peerId);
-  if (audioEl) audioEl.remove();
-}
-
-function leaveVoice() {
-  const u = currentUser();
-  
-  if (u && voiceRoomId) {
-    db.ref(`voice_signals/${voiceRoomId}/users/${u.name}`).remove();
-    // Очищаем свои сигналы
-    db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).remove();
-    // Отписываемся от слушателей
-    db.ref(`voice_signals/${voiceRoomId}/users`).off();
-    db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).off();
-  }
-
-  if (localStream) {
-    localStream.getTracks().forEach(track => track.stop());
-    localStream = null;
-  }
-
-  Object.keys(peerConnections).forEach(closePeerConnection);
-  peerConnections = {};
-  remoteStreams = {};
-
-  document.getElementById('audioContainer').innerHTML = '';
-  voiceRoomId = null;
-  
-  joinBtn.style.display = 'block';
-  voiceControls.style.display = 'none';
-  voiceStatus.textContent = 'Не подключено';
-  voiceStatus.classList.remove('connected');
-  voiceUsersContainer.innerHTML = '';
-  audioBlockedHint.style.display = 'none';
-  
-  isMuted = false;
-  document.getElementById('micBtn').classList.remove('muted');
-  document.getElementById('micIcon').innerHTML = `
-    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-    <line x1="12" y1="19" x2="12" y2="23"></line>
-    <line x1="8" y1="23" x2="16" y2="23"></line>
-  `;
-  
-  voiceModal.classList.remove('open');
-}
 
 /* ============================================================
    ИГРЫ И МАРШРУТИЗАЦИЯ
@@ -1725,12 +1353,5 @@ db.ref('chat').once('value').then(snap => {
 updateCurrentUser();
 render();
 </script>
-<style>
-  @keyframes pulse {
-    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7); }
-    70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(124, 58, 237, 0); }
-    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
-  }
-</style>
 </body>
 </html>
