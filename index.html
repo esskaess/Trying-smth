@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<!-- Добавлен maximum-scale=1 и user-scalable=no, чтобы телефон не зумил экран при тапах -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Портал</title>
 <style>
@@ -47,7 +48,7 @@
     min-height: 100vh;
     overflow: hidden;
     transition: background-color .3s, color .3s;
-    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: transparent; /* Убирает синюю рамку при нажатии на телефон */
   }
   button, input, textarea { font-family: inherit; }
   
@@ -179,7 +180,7 @@
   .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
   .chat-fab.hidden { transform: scale(0); pointer-events: none; }
 
-  /* ================= МУЗЫКАЛЬНЫЙ ПЛЕЕР ================= */
+  /* ================= МУЗЫКАЛЬНЫЙ ПЛЕЕР (ЛОКАЛЬНЫЙ) ================= */
   .music-widget {
     position: fixed; bottom: 20px; right: 90px;
     display: flex; align-items: center; gap: 10px;
@@ -200,6 +201,7 @@
     white-space: nowrap; margin: 0 4px;
   }
   
+  /* Подсказка для разблокировки звука */
   #audioBlockedHint {
     position: fixed; bottom: 80px; right: 90px;
     background: var(--accent); color: white; padding: 10px 20px;
@@ -240,7 +242,7 @@
   
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: .8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-  .field input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); outline: none; font-size: 16px; transition: .2s; }
+  .field input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); outline: none; font-size: 16px; transition: .2s; /* 16px для iOS */ }
   .field input:focus { border-color: var(--accent); }
   .err { color: var(--danger); font-size: .8rem; min-height: 18px; margin-bottom: 10px; }
 
@@ -274,33 +276,62 @@
   /* ================= МОБИЛЬНЫЕ НАСТРОЙКИ ====================== */
   /* ============================================================ */
   @media (max-width: 768px) {
+    /* Основной контент */
     .main-content { padding: 20px 15px 100px 15px; }
     .post { padding: 16px; margin-bottom: 12px; }
     .composer { padding: 12px; }
     
+    /* Правая колонка (Меню) */
     .right-sidebar { width: 250px; right: -250px; box-shadow: -10px 0 30px rgba(0,0,0,0.5); background: var(--card); transition: right .3s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .right-sidebar.open { right: 0; }
     .right-sidebar .rs-title { opacity: 1; }
     .right-sidebar .app-item .label { opacity: 1; transform: translateX(0); }
+    
+    /* Затемнение фона при открытом меню */
     .right-sidebar.open::after { content: ''; position: fixed; top: 0; left: -100vw; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: -1; }
     
+    /* Нижнее меню */
     .mobile-nav { display: flex !important; }
 
-    .chat-window { left: 10px; right: 10px; width: auto; bottom: 80px; height: calc(100dvh - 100px); border-radius: 16px; transform: translateY(100%); }
+    /* Чат (на весь экран) */
+    .chat-window { 
+      left: 10px; 
+      right: 10px; 
+      width: auto; 
+      bottom: 80px; 
+      height: calc(100dvh - 100px); 
+      border-radius: 16px;
+      transform: translateY(100%);
+    }
     .chat-window.open { transform: translateY(0); }
+    
+    /* Кнопка чата */
     .chat-fab { bottom: 80px; left: 20px; width: 50px; height: 50px; }
 
-    .music-widget { bottom: 80px; right: 15px; padding: 6px 12px; gap: 8px; border-radius: 16px; }
-    .music-widget input[type=range] { display: none; }
+    /* Плеер (компактнее, поднимаем над меню) */
+    .music-widget { 
+      bottom: 80px; 
+      right: 15px; 
+      padding: 6px 12px; 
+      gap: 8px;
+      border-radius: 16px;
+    }
+    .music-widget input[type=range] { display: none; } /* Скрываем громкость на телефоне, чтоб не мешала */
     .music-widget .track-name { font-size: 0.75rem; max-width: 80px; }
+    
     #audioBlockedHint { bottom: 140px; right: 15px; font-size: 0.8rem; text-align: center; padding: 8px 12px; }
 
+    /* Экран игр */
     .view-header { padding: 10px 15px; }
-    .view-header #url { display: none; }
+    .view-header #url { display: none; } /* Скрываем фейковый URL на мобилке */
     .games-hub { padding: 20px 15px; }
     .games-grid { grid-template-columns: 1fr; gap: 15px; }
+    
+    /* Игровой iframe (в столбик: игра сверху, топ снизу) */
     .game-frame-container { flex-direction: column; }
     .leaderboard-panel { width: 100%; height: 200px; border-left: none; border-top: 1px solid var(--border); padding: 15px; }
+    
+    /* Модалки */
     .modal-card { padding: 20px; width: 95%; }
   }
 </style>
@@ -761,6 +792,7 @@ function toggleChat() {
   win.classList.toggle('open');
   if (win.classList.contains('open')) {
     fab.classList.add('hidden');
+    // Небольшая задержка для мобильных, чтобы клавиатура не перекрывала ввод
     setTimeout(() => { $('#chatInput').focus(); }, 100);
     const box = $('#chatMsgs');
     setTimeout(() => { box.scrollTop = box.scrollHeight; }, 300);
@@ -995,7 +1027,7 @@ $('#posts').addEventListener('submit', e => {
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
 /* ============================================================
-   МУЗЫКАЛЬНЫЙ ПЛЕЕР
+   МУЗЫКАЛЬНЫЙ ПЛЕЕР (ПОЛНОСТЬЮ ЛОКАЛЬНЫЙ)
    ============================================================ */
 const musicPlayer = document.getElementById('musicPlayer');
 const playPauseBtn = document.getElementById('playPauseBtn');
@@ -1007,6 +1039,7 @@ const volumeIcon = document.getElementById('volumeIcon');
 const muteIcon = document.getElementById('muteIcon');
 const audioBlockedHint = document.getElementById('audioBlockedHint');
 
+// Загружаем сохраненные настройки из localStorage
 const savedVol = localStorage.getItem('lofi_vol');
 const savedMute = localStorage.getItem('lofi_mute');
 const savedPlay = localStorage.getItem('lofi_play');
@@ -1024,17 +1057,20 @@ if (savedMute === 'true') {
   muteIcon.style.display = 'block';
 }
 
+// Попытка автозапуска при загрузке (если пользователь ранее включал)
 if (savedPlay === 'true') {
   musicPlayer.play().then(() => {
     playIcon.style.display = 'none';
     pauseIcon.style.display = 'block';
   }).catch(() => {
+    // Браузер заблокировал - показываем иконку Play и плашку
     playIcon.style.display = 'block';
     pauseIcon.style.display = 'none';
     audioBlockedHint.style.display = 'block';
   });
 }
 
+// Управление Play/Pause
 playPauseBtn.addEventListener('click', () => {
   if (musicPlayer.paused) {
     musicPlayer.play().then(() => {
@@ -1053,6 +1089,7 @@ playPauseBtn.addEventListener('click', () => {
   }
 });
 
+// Управление громкостью
 volumeSlider.addEventListener('input', (e) => {
   musicPlayer.volume = e.target.value;
   localStorage.setItem('lofi_vol', e.target.value);
@@ -1064,6 +1101,7 @@ volumeSlider.addEventListener('input', (e) => {
   }
 });
 
+// Управление Mute
 muteBtn.addEventListener('click', () => {
   musicPlayer.muted = !musicPlayer.muted;
   localStorage.setItem('lofi_mute', musicPlayer.muted);
@@ -1076,6 +1114,7 @@ muteBtn.addEventListener('click', () => {
   }
 });
 
+// Функция для разблокировки звука по клику (если браузер заблокировал)
 function forceAudioPlay() {
   if (musicPlayer.paused) {
     musicPlayer.play().then(() => {
@@ -1153,3 +1192,405 @@ const GAMES = {
             for(let j=0;j<4;j++){
               let idx = dir==='left'||dir==='right' ? i*4+j : j*4+i;
               line.push({v:board[idx], idx});
+            }
+            if(dir==='right'||dir==='down') line.reverse();
+            return line;
+          };
+          
+          for(let i=0;i<4;i++){
+            let line = getLine(i);
+            let vals = line.map(c=>c.v).filter(v=>v!==0);
+            let merged = [];
+            for(let j=0;j<vals.length;j++){
+              if(j<vals.length-1 && vals[j]===vals[j+1]){
+                let val = vals[j]*2; merged.push(val); score += val;
+                if(val===2048) won=true;
+                j++;
+              } else merged.push(vals[j]);
+            }
+            while(merged.length<4) merged.push(0);
+            if(dir==='right'||dir==='down') merged.reverse();
+            for(let j=0;j<4;j++){
+              if(board[line[j].idx] !== merged[j]){
+                board[line[j].idx] = merged[j]; moved = true;
+              }
+            }
+          }
+          
+          if(moved){
+            addRandom(); render();
+            if(checkGameOver()){ gameOver = true; overlay.style.display='flex'; document.getElementById('ovTitle').textContent='Игра окончена'; document.getElementById('ovDesc').textContent='Ваш результат: '+score; window.parent.postMessage({type:'GAME_OVER', game:'2048', score:score},'*'); }
+            else if(won){ won = false; window.parent.postMessage({type:'GAME_OVER', game:'2048', score:score},'*'); }
+          }
+        }
+        
+        function checkGameOver(){
+          if(board.includes(0)) return false;
+          for(let i=0;i<16;i++){
+            let r=i%4, c=Math.floor(i/4);
+            if(r<3 && board[i]===board[i+1]) return false;
+            if(c<3 && board[i]===board[i+4]) return false;
+          }
+          return true;
+        }
+        
+        window.addEventListener('keydown', e=>{
+          if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+          if(e.key==='ArrowLeft') move('left');
+          if(e.key==='ArrowRight') move('right');
+          if(e.key==='ArrowUp') move('up');
+          if(e.key==='ArrowDown') move('down');
+        });
+        
+        let touchStartX=0, touchStartY=0;
+        window.addEventListener('touchstart', e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;},{passive:true});
+        window.addEventListener('touchend', e=>{
+          let dx=e.changedTouches[0].clientX-touchStartX, dy=e.changedTouches[0].clientY-touchStartY;
+          if(Math.abs(dx)<30 && Math.abs(dy)<30) return;
+          if(Math.abs(dx)>Math.abs(dy)) dx>0?move('right'):move('left');
+          else dy>0?move('down'):move('up');
+        },{passive:true});
+        
+        init();
+      <\/script>
+    </body></html>`
+  },
+  'memory': {
+    title: 'Найди пару',
+    desc: 'Логическая игра на память. Переворачивайте карточки и находите одинаковые пары за минимальное время!',
+    html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+      *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+      body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+      .header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+      .score-box{background:#2a2a35;padding:10px 20px;border-radius:12px;text-align:center}
+      .score-box span{display:block;font-size:.75rem;color:#8b8ba7;text-transform:uppercase;letter-spacing:1px}
+      .score-box b{font-size:1.5rem;color:#7c3aed}
+      .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:400px;perspective:1000px}
+      .card{aspect-ratio:1;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .4s;border-radius:10px}
+      .card.flipped{transform:rotateY(180deg)}
+      .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+      .front{background:#2a2a35;border:2px solid #3a3a45}
+      .back{background:#7c3aed;transform:rotateY(180deg);color:#fff}
+      .overlay{position:fixed;inset:0;background:rgba(15,15,19,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+      .overlay h1{font-size:2rem;margin-bottom:10px;color:#7c3aed}
+      .overlay p{color:#8b8ba7;margin-bottom:20px}
+      .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}
+    </style></head><body>
+      <div class="header"><h1>Найди пару</h1><div class="score-box"><span>Ходы</span><b id="moves">0</b></div></div>
+      <div class="grid" id="grid"></div>
+      <div class="overlay" id="overlay"><h1>Победа!</h1><p id="ovDesc">Вы справились за 0 ходов</p><button class="btn" onclick="init()">Ещё раз</button></div>
+      <script>
+        const icons = ['🚀','👾','🎮','🎲','⚡','🌟','🔥','💎'];
+        let deck = [], flipped = [], matched = 0, moves = 0, lock = false;
+        const grid = document.getElementById('grid');
+        
+        function init(){
+          deck = [...icons, ...icons].sort(()=>Math.random()-0.5);
+          flipped = []; matched = 0; moves = 0; lock = false;
+          document.getElementById('moves').textContent = '0';
+          document.getElementById('overlay').style.display = 'none';
+          grid.innerHTML = '';
+          
+          deck.forEach((icon, idx) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = '<div class="face front"></div><div class="face back">'+icon+'</div>';
+            card.addEventListener('click', ()=>flip(card, icon));
+            grid.appendChild(card);
+          });
+        }
+        
+        function flip(card, icon){
+          if(lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          card.classList.add('flipped');
+          flipped.push({card, icon});
+          
+          if(flipped.length === 2){
+            moves++; document.getElementById('moves').textContent = moves;
+            lock = true;
+            if(flipped[0].icon === flipped[1].icon){
+              setTimeout(()=>{
+                flipped[0].card.classList.add('matched');
+                flipped[1].card.classList.add('matched');
+                matched += 2; flipped = []; lock = false;
+                if(matched === deck.length) win();
+              }, 500);
+            } else {
+              setTimeout(()=>{
+                flipped[0].card.classList.remove('flipped');
+                flipped[1].card.classList.remove('flipped');
+                flipped = []; lock = false;
+              }, 800);
+            }
+          }
+        }
+        
+        function win(){
+          document.getElementById('overlay').style.display = 'flex';
+          document.getElementById('ovDesc').textContent = 'Вы справились за ' + moves + ' ходов';
+          const score = Math.max(0, 1000 - moves * 10);
+          window.parent.postMessage({type:'GAME_OVER', game:'memory', score:score},'*');
+        }
+        
+        init();
+      <\/script>
+    </body></html>`
+  },
+  'snake': {
+    title: 'Змейка',
+    desc: 'Классическая аркада. Управляйте змейкой, собирайте еду и не врезайтесь в стены или себя!',
+    html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+      *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+      body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+      .header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+      .score-box{background:#2a2a35;padding:10px 20px;border-radius:12px;text-align:center}
+      .score-box span{display:block;font-size:.75rem;color:#8b8ba7;text-transform:uppercase;letter-spacing:1px}
+      .score-box b{font-size:1.5rem;color:#7c3aed}
+      canvas{background:#1a1a24;border-radius:12px;box-shadow:0 0 30px rgba(124,58,237,.2);max-width:100%;max-height:70vh}
+      .overlay{position:fixed;inset:0;background:rgba(15,15,19,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+      .overlay h1{font-size:2rem;margin-bottom:10px;color:#7c3aed}
+      .overlay p{color:#8b8ba7;margin-bottom:20px}
+      .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}
+      .controls{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+      .d-pad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px);gap:5px}
+      .d-btn{background:#2a2a35;border:0;border-radius:8px;color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+      .d-btn:active{background:#7c3aed}
+    </style></head><body>
+      <div class="header"><h1>Змейка</h1><div class="score-box"><span>Счёт</span><b id="score">0</b></div></div>
+      <canvas id="game" width="400" height="400"></canvas>
+      <div class="overlay" id="overlay"><h1>Игра окончена</h1><p id="ovDesc">Ваш счёт: 0</p><button class="btn" onclick="init()">Заново</button></div>
+      
+      <div class="controls">
+        <div class="d-pad">
+          <div></div><button class="d-btn" onclick="setDir(0,-1)">↑</button><div></div>
+          <button class="d-btn" onclick="setDir(-1,0)">←</button>
+          <button class="d-btn" onclick="setDir(0,1)">↓</button>
+          <button class="d-btn" onclick="setDir(1,0)">→</button>
+        </div>
+      </div>
+
+      <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        let snake, food, dx, dy, score, gameOver, speed, timer;
+        
+        function init(){
+          snake = [{x:10,y:10}];
+          food = {x:15,y:10};
+          dx = 1; dy = 0;
+          score = 0; gameOver = false; speed = 120;
+          document.getElementById('score').textContent = '0';
+          document.getElementById('overlay').style.display = 'none';
+          clearInterval(timer);
+          timer = setInterval(update, speed);
+        }
+        
+        function setDir(nx, ny){
+          if(gameOver) return;
+          if(dx === -nx && dy === -ny) return;
+          dx = nx; dy = ny;
+        }
+        
+        window.addEventListener('keydown', e=>{
+          if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+          if(e.key==='ArrowUp') setDir(0,-1);
+          if(e.key==='ArrowDown') setDir(0,1);
+          if(e.key==='ArrowLeft') setDir(-1,0);
+          if(e.key==='ArrowRight') setDir(1,0);
+        });
+        
+        let touchStartX=0, touchStartY=0;
+        window.addEventListener('touchstart', e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;},{passive:true});
+        window.addEventListener('touchend', e=>{
+          let tdx=e.changedTouches[0].clientX-touchStartX, tdy=e.changedTouches[0].clientY-touchStartY;
+          if(Math.abs(tdx)<30 && Math.abs(tdy)<30) return;
+          if(Math.abs(tdx)>Math.abs(tdy)) setDir(tdx>0?1:-1, 0);
+          else setDir(0, tdy>0?1:-1);
+        },{passive:true});
+        
+        function update(){
+          if(gameOver) return;
+          const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+          
+          if(head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount){
+            return endGame();
+          }
+          for(let i=0; i<snake.length; i++){
+            if(snake[i].x === head.x && snake[i].y === head.y) return endGame();
+          }
+          
+          snake.unshift(head);
+          
+          if(head.x === food.x && head.y === food.y){
+            score += 10;
+            document.getElementById('score').textContent = score;
+            spawnFood();
+            if(speed > 50) { speed -= 2; clearInterval(timer); timer = setInterval(update, speed); }
+          } else {
+            snake.pop();
+          }
+          draw();
+        }
+        
+        function spawnFood(){
+          food = {
+            x: Math.floor(Math.random()*tileCount),
+            y: Math.floor(Math.random()*tileCount)
+          };
+          for(let s of snake){
+            if(s.x===food.x && s.y===food.y) return spawnFood();
+          }
+        }
+        
+        function draw(){
+          ctx.fillStyle = '#1a1a24';
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(food.x*gridSize+gridSize/2, food.y*gridSize+gridSize/2, gridSize/2-2, 0, Math.PI*2);
+          ctx.fill();
+          
+          snake.forEach((s, i)=>{
+            ctx.fillStyle = i===0 ? '#7c3aed' : '#6d28d9';
+            ctx.beginPath();
+            ctx.roundRect(s.x*gridSize+2, s.y*gridSize+2, gridSize-4, gridSize-4, 4);
+            ctx.fill();
+          });
+        }
+        
+        function endGame(){
+          gameOver = true;
+          clearInterval(timer);
+          document.getElementById('overlay').style.display = 'flex';
+          document.getElementById('ovDesc').textContent = 'Ваш счёт: ' + score;
+          window.parent.postMessage({type:'GAME_OVER', game:'snake', score:score},'*');
+        }
+        
+        init();
+      <\/script>
+    </body></html>`
+  }
+};
+
+const view = document.getElementById('view');
+const viewContent = document.getElementById('viewContent');
+const urlEl = document.getElementById('url');
+let currentKey = null;
+let currentGameKey = null;
+
+function render(){
+  const hash = location.hash.replace(/^#\/?/, '');
+  
+  document.querySelectorAll('.app-item').forEach(el => el.classList.remove('active'));
+  if (hash === 'games') $('#navGames').classList.add('active');
+  else if (hash === '') $('#navWall').classList.add('active');
+  else if (hash.includes('games/')) $('#navGames').classList.add('active');
+
+  if (hash === 'games') {
+    view.style.display = 'flex';
+    urlEl.textContent = 'portal.local/games';
+    currentKey = 'hub';
+    currentGameKey = null;
+    viewContent.innerHTML = `
+      <div class="games-hub">
+        <h1 style="font-size:2rem;text-align:center;">Игровой хаб</h1>
+        <p style="color:var(--text-muted);margin-top:8px;">Выберите игру и побейте рекорд!</p>
+        <div class="games-grid">
+          ${Object.keys(GAMES).map(key => `
+            <div class="game-card" onclick="location.hash='#/games/${key}'">
+              <h3>${GAMES[key].title}</h3>
+              <p>${GAMES[key].desc}</p>
+              <div class="play-btn">Играть</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (hash.startsWith('games/')) {
+    const key = hash.split('/')[1];
+    if (GAMES[key]) {
+      view.style.display = 'flex';
+      urlEl.textContent = 'portal.local/games/' + key;
+      
+      if (currentGameKey !== key) {
+        currentGameKey = key;
+        viewContent.innerHTML = `
+          <div class="game-frame-container">
+            <iframe id="gameIframe"></iframe>
+            <div class="leaderboard-panel">
+              <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M8 21h8m-4-4v4m-7-4h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"></path></svg> Топ 10</h3>
+              <div class="lb-list" id="lbList"><div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Загрузка...</div></div>
+            </div>
+          </div>
+        `;
+        document.getElementById('gameIframe').srcdoc = GAMES[key].html;
+        loadLeaderboard(key);
+      }
+      return;
+    }
+  }
+
+  view.style.display = 'none';
+  currentKey = null;
+  currentGameKey = null;
+}
+
+function loadLeaderboard(gameKey) {
+  const listEl = document.getElementById('lbList');
+  if (!listEl) return;
+  
+  db.ref('leaderboard/' + gameKey).on('value', snap => {
+    const data = [];
+    snap.forEach(child => data.push(child.val()));
+    data.sort((a, b) => b.score - a.score);
+    
+    if (!data.length) {
+      listEl.innerHTML = '<div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Пока нет рекордов. Станьте первым!</div>';
+      return;
+    }
+    
+    listEl.innerHTML = data.slice(0, 10).map((item, idx) => `
+      <div class="lb-item">
+        <span class="name">${idx+1}. ${esc(item.user)}</span>
+        <span class="score">${item.score}</span>
+      </div>
+    `).join('');
+  });
+}
+
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'GAME_OVER') {
+    const u = currentUser();
+    if (u) {
+      db.ref('leaderboard/' + e.data.game).push({
+        user: u.name,
+        score: e.data.score,
+        ts: Date.now()
+      });
+    }
+  }
+});
+
+document.getElementById('back').onclick = () => {
+  const hash = location.hash.replace(/^#\/?/, '');
+  if (hash.startsWith('games/')) location.hash = '#/games';
+  else location.hash = '';
+};
+window.addEventListener('hashchange', render);
+
+db.ref('chat').once('value').then(snap => {
+  if (!snap.exists()) pushSystem('Добро пожаловать в Портал! 👋');
+});
+
+updateCurrentUser();
+render();
+</script>
+</body>
+</html>
