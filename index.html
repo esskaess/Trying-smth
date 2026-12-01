@@ -119,45 +119,18 @@
 
   /* ================= ЧАТ (ВСПЛЫВАЮЩЕЕ ОКНО) ================= */
   .chat-window {
-    position: fixed;
-    bottom: 85px;
-    left: 20px;
-    width: 340px;
-    height: 550px;
-    max-height: calc(100vh - 120px);
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    z-index: 90;
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-    pointer-events: none;
-    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    overflow: hidden;
+    position: fixed; bottom: 85px; left: 20px; width: 340px; height: 550px;
+    max-height: calc(100vh - 120px); background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    z-index: 90; opacity: 0; transform: translateY(20px) scale(0.95); pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden;
   }
-  .chat-window.open {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-  }
-
-  .sb-header {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--card);
-  }
+  .chat-window.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .sb-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--card); }
   .sb-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-  
   .chat-msgs { flex: 1; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
   .chat-msgs::-webkit-scrollbar { width: 6px; }
   .chat-msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
-  
   .msg { display: flex; gap: 10px; padding: 4px 16px; animation: fadeIn .2s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
   .msg .av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--border); }
@@ -169,28 +142,11 @@
   .msg.mine .meta b { color: var(--accent); }
   .msg.system { justify-content: center; padding: 8px; text-align: center; }
   .msg.system .txt { color: var(--text-muted); font-size: .8rem; font-style: italic; }
-
-  .chat-input-area {
-    padding: 12px;
-    border-top: 1px solid var(--border);
-    display: flex; gap: 8px;
-    background: var(--card);
-  }
-  .chat-input-area input {
-    flex: 1; background: var(--input-bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 12px; color: var(--text); outline: none;
-  }
+  .chat-input-area { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--card); }
+  .chat-input-area input { flex: 1; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); outline: none; }
   .chat-input-area input:focus { border-color: var(--accent); }
-  .chat-input-area button {
-    width: 40px; height: 40px; padding: 0; flex-shrink: 0; border-radius: 8px;
-    background: var(--accent); color: #fff; border: 0; cursor: pointer;
-  }
-
-  .user-panel {
-    padding: 16px; border-top: 1px solid var(--border);
-    display: flex; align-items: center; gap: 12px;
-    background: var(--card);
-  }
+  .chat-input-area button { width: 40px; height: 40px; padding: 0; flex-shrink: 0; border-radius: 8px; background: var(--accent); color: #fff; border: 0; cursor: pointer; }
+  .user-panel { padding: 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--card); }
   .user-panel .av { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: var(--border); }
   .user-panel .info { flex: 1; min-width: 0; }
   .user-panel .name { font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -201,12 +157,9 @@
 
   /* Плавающая кнопка открытия чата */
   .chat-fab {
-    position: fixed; bottom: 20px; left: 20px;
-    width: 56px; height: 56px; border-radius: 50%;
-    background: var(--accent); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
-    border: 0; cursor: pointer; z-index: 95;
+    position: fixed; bottom: 20px; left: 20px; width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4); border: 0; cursor: pointer; z-index: 95;
     transition: transform .2s, background .2s;
   }
   .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
@@ -236,8 +189,9 @@
     transition: .2s; text-decoration: none; overflow: hidden;
   }
   .app-item:hover { background: var(--card-hover); }
+  .app-item.active { background: rgba(124, 58, 237, 0.15); color: var(--accent); }
   .app-item .icon { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
-  .app-item .icon svg { width: 100%; height: 100%; stroke: var(--text); }
+  .app-item .icon svg { width: 100%; height: 100%; stroke: currentColor; }
   .app-item .label {
     margin-left: 16px; font-size: .9rem; font-weight: 600;
     white-space: nowrap; opacity: 0; transform: translateX(-10px);
@@ -282,6 +236,30 @@
   .mobile-nav button.active { color: var(--accent); }
 
   svg { display: block; }
+
+  /* ================= ЭКРАН ИГР ================= */
+  #view { position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column; }
+  .view-header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--border); }
+  .view-content { flex:1; display:flex; overflow:hidden; }
+  
+  /* Хаб игр */
+  .games-hub { flex:1; padding:40px; overflow-y:auto; display:flex; flex-direction:column; align-items:center; }
+  .games-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px; width:100%; max-width:1000px; margin-top:30px; }
+  .game-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; cursor:pointer; transition:transform .2s, border-color .2s; display:flex; flex-direction:column; gap:12px; }
+  .game-card:hover { transform:translateY(-4px); border-color:var(--accent); }
+  .game-card h3 { font-size:1.2rem; }
+  .game-card p { font-size:.85rem; color:var(--text-muted); line-height:1.4; flex:1; }
+  .game-card .play-btn { background:var(--accent); color:#fff; border:0; padding:10px; border-radius:8px; font-weight:700; cursor:pointer; text-align:center; }
+  
+  /* Игровой процесс */
+  .game-frame-container { flex:1; display:flex; background:#0a0a0f; }
+  .game-frame-container iframe { flex:1; border:0; width:100%; height:100%; }
+  .leaderboard-panel { width:280px; background:var(--card); border-left:1px solid var(--border); padding:20px; display:flex; flex-direction:column; gap:16px; }
+  .leaderboard-panel h3 { font-size:1rem; display:flex; align-items:center; gap:8px; }
+  .lb-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1; }
+  .lb-item { display:flex; justify-content:space-between; font-size:.85rem; padding:8px; background:var(--input-bg); border-radius:6px; }
+  .lb-item .name { color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px; }
+  .lb-item .score { font-weight:700; color:var(--accent); }
 </style>
 </head>
 <body>
@@ -289,7 +267,6 @@
 <!-- ОСНОВНОЙ КОНТЕНТ: СТЕНА -->
 <main class="main-content">
   <div class="wall-container">
-    <!-- Форма создания поста -->
     <div class="composer" id="composer">
       <textarea id="postText" maxlength="1000" placeholder="Поделитесь чем-нибудь..."></textarea>
       <div class="composer-footer">
@@ -297,8 +274,6 @@
         <button class="btn primary" id="postBtn" type="button">Опубликовать</button>
       </div>
     </div>
-    
-    <!-- Лента постов -->
     <div id="posts"></div>
   </div>
 </main>
@@ -339,39 +314,25 @@
 <aside class="right-sidebar" id="rightSidebar">
   <div class="rs-title">Приложения</div>
   
-  <button class="app-item" onclick="document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'})">
+  <button class="app-item" onclick="location.hash=''" id="navWall">
     <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
     <div class="label">Стена</div>
   </button>
 
-  <button class="app-item" onclick="location.hash='#/coffee'">
-    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></div>
-    <div class="label">Кофейня</div>
-  </button>
-
-  <button class="app-item" onclick="location.hash='#/space'">
-    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></div>
-    <div class="label">Космо-блог</div>
-  </button>
-
-  <button class="app-item" onclick="location.hash='#/pixel'">
-    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
-    <div class="label">Галерея</div>
-  </button>
-
-  <button class="app-item" onclick="location.hash='#/game'">
-    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg></div>
-    <div class="label">Мини-игра</div>
-  </button>
-
-  <button class="app-item" onclick="location.hash='#/portfolio'">
-    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
-    <div class="label">Портфолио</div>
+  <button class="app-item" onclick="location.hash='#/games'" id="navGames">
+    <div class="icon">
+      <!-- Крутая SVG иконка геймпада -->
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 12h4m-2-2v4m7-1h.01M18 10h.01"></path>
+        <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path>
+      </svg>
+    </div>
+    <div class="label">Мини-игры</div>
   </button>
   
   <div style="flex:1"></div>
   
-  <button class="app-item" onclick="openSettings()">
+  <button class="app-item" onclick="openSettings()" id="navSettings">
     <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
     <div class="label">Настройки</div>
   </button>
@@ -383,22 +344,29 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
     Меню
   </button>
-  <button onclick="document.querySelector('.main-content').scrollTo({top:0, behavior:'smooth'})" class="active">
+  <button onclick="location.hash=''">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
     Стена
   </button>
+  <button onclick="location.hash='#/games'">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h4m-2-2v4m7-1h.01M18 10h.01"></path><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg>
+    Игры
+  </button>
 </div>
 
-<!-- Окно встроенного сайта -->
-<div id="view" style="position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;">
-  <div style="display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);">
+<!-- Окно приложений и игр -->
+<div id="view">
+  <div class="view-header">
     <button class="btn ghost" id="back" style="padding:8px 16px;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
       Назад
     </button>
     <div style="flex:1;background:var(--input-bg);padding:8px 16px;border-radius:8px;font-size:.85rem;color:var(--text-muted);font-family:monospace;" id="url">portal.local</div>
   </div>
-  <iframe id="frame" style="flex:1;border:0;background:#fff;"></iframe>
+  
+  <div class="view-content" id="viewContent">
+    <!-- Содержимое будет генерироваться через JS -->
+  </div>
 </div>
 
 <!-- МОДАЛКИ -->
@@ -427,7 +395,6 @@
   </div>
 </div>
 
-<!-- Модалка настроек -->
 <div class="modal" id="settingsModal">
   <div class="modal-card">
     <button class="modal-close" onclick="document.getElementById('settingsModal').classList.remove('open')">
@@ -451,7 +418,6 @@
     
     <button class="btn primary wide" id="saveSettingsBtn" style="margin-top:10px;">Сохранить</button>
     
-    <!-- Панель админа -->
     <div id="adminPanel" style="display:none;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
       <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">👑 Управление администраторами</label>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -463,7 +429,6 @@
   </div>
 </div>
 
-<!-- Модалка подтверждения удаления -->
 <div class="modal" id="deleteModal">
   <div class="modal-card" style="max-width:300px;text-align:center;">
     <h2 style="margin-bottom:10px;">Удалить пост?</h2>
@@ -514,7 +479,6 @@ function getAvatar(name, customUrl) {
   if (customUrl && customUrl.trim().length > 0) return customUrl;
   return `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(name || 'user')}`;
 }
-
 function timeAgo(ts){
   const d = Date.now() - ts;
   if (d < 60000) return 'сейчас';
@@ -532,11 +496,7 @@ function getCurrent(){ return localStorage.getItem('portal_current') || null; }
 function currentUser(){
   const name = getCurrent();
   if (!name) return null;
-  return { 
-    name, 
-    avatar: localStorage.getItem('portal_avatar') || '',
-    joined: Number(localStorage.getItem('portal_joined')) || Date.now() 
-  };
+  return { name, avatar: localStorage.getItem('portal_avatar') || '', joined: Number(localStorage.getItem('portal_joined')) || Date.now() };
 }
 
 let adminsData = {};
@@ -556,15 +516,9 @@ function updateCurrentUser() {
 }
 
 function updateRoleUI() {
-  if (isAdmin) {
-    $('#composer').style.display = 'block';
-  } else {
-    $('#composer').style.display = 'none';
-  }
+  $('#composer').style.display = isAdmin ? 'block' : 'none';
   $('#adminPanel').style.display = isAdmin ? 'block' : 'none';
-  if(isAdmin) {
-    $('#adminList').textContent = 'Админы: ' + (Object.keys(adminsData).join(', ') || 'нет');
-  }
+  if(isAdmin) $('#adminList').textContent = 'Админы: ' + (Object.keys(adminsData).join(', ') || 'нет');
 }
 
 function register(name, pass) {
@@ -641,13 +595,10 @@ function renderChat(){
   if (!chatData.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:.85rem;padding:20px;">Пока тихо...</div>'; return; }
   
   box.innerHTML = chatData.map(m => {
-    if(m.system) {
-      return `<div class="msg system"><div class="txt">${esc(m.text)}</div></div>`;
-    }
+    if(m.system) return `<div class="msg system"><div class="txt">${esc(m.text)}</div></div>`;
     const mine = m.user === cur;
-    const av = getAvatar(m.user);
     return `<div class="msg ${mine?'mine':''}">
-      <img src="${av}" class="av" alt="">
+      <img src="${getAvatar(m.user)}" class="av" alt="">
       <div class="body">
         <div class="meta"><b>${esc(m.user)}</b><time>${timeAgo(m.ts)}</time></div>
         <div class="txt">${esc(m.text)}</div>
@@ -664,9 +615,8 @@ function renderUserBlock(){
     el.innerHTML = `<button class="btn primary wide" onclick="openAuth('login')">Войти</button>`;
     $('#chatInput').placeholder = 'Войдите, чтобы писать...';
   } else {
-    const av = getAvatar(u.name, u.avatar);
     el.innerHTML = `
-      <img src="${av}" class="av" alt="">
+      <img src="${getAvatar(u.name, u.avatar)}" class="av" alt="">
       <div class="info">
         <div class="name">${esc(u.name)}</div>
         <div class="role">${isAdmin ? 'Администратор' : 'Участник'}</div>
@@ -681,18 +631,13 @@ function renderUserBlock(){
   }
 }
 
-/* ============================================================
-   УПРАВЛЕНИЕ ОКНОМ ЧАТА
-   ============================================================ */
 function toggleChat() {
   const win = $('#chatWindow');
   const fab = $('#chatFab');
   win.classList.toggle('open');
-  
   if (win.classList.contains('open')) {
     fab.classList.add('hidden');
     $('#chatInput').focus();
-    // Прокрутка вниз при открытии
     const box = $('#chatMsgs');
     setTimeout(() => { box.scrollTop = box.scrollHeight; }, 300);
   } else {
@@ -752,32 +697,23 @@ function renderPosts(){
   const cur = currentUser();
   const box = $('#posts');
   if (!postsData.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Пока нет постов</div>'; return; }
-  
   const sortedPosts = postsData.slice().sort((a, b) => b.ts - a.ts);
 
   box.innerHTML = sortedPosts.map(p => {
     const liked = cur && p.likes && p.likes[cur.name];
     const likeCount = p.likes ? Object.keys(p.likes).length : 0;
     const canDelete = isAdmin;
-    
     const commentsList = p.comments ? Object.values(p.comments).sort((a,b) => a.ts - b.ts) : [];
-    const comments = commentsList.map(c => {
-      const cAv = getAvatar(c.user);
-      return `<div class="cm">
-         <img src="${cAv}" class="av" alt="">
-         <div class="body"><b>${esc(c.user)}</b> <span>${esc(c.text)}</span></div>
-       </div>`;
-    }).join('');
-
-    const pAv = getAvatar(p.user);
+    const comments = commentsList.map(c => `
+      <div class="cm">
+        <img src="${getAvatar(c.user)}" class="av" alt="">
+        <div class="body"><b>${esc(c.user)}</b> <span>${esc(c.text)}</span></div>
+      </div>`).join('');
 
     return `<article class="post" data-id="${p.id}">
       <header class="post-header">
-        <img src="${pAv}" class="av" alt="">
-        <div class="info">
-          <b>${esc(p.user)}</b>
-          <time>${timeAgo(p.ts)}</time>
-        </div>
+        <img src="${getAvatar(p.user)}" class="av" alt="">
+        <div class="info"><b>${esc(p.user)}</b><time>${timeAgo(p.ts)}</time></div>
         ${canDelete ? `<button class="del-btn" data-del="${p.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>` : ''}
       </header>
       <div class="post-text">${esc(p.text).replace(/\n/g, '<br>')}</div>
@@ -817,7 +753,6 @@ function updateAuthUI(){
   $('#authSubmit').textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
   $('#authErr').textContent = '';
 }
-
 function openSettings() {
   const u = currentUser();
   if(u) $('#avatarInput').value = u.avatar || '';
@@ -901,10 +836,8 @@ $('#postText').addEventListener('input', () => {
 $('#posts').addEventListener('click', e => {
   const likeBtn = e.target.closest('[data-like]');
   if (likeBtn) { toggleLike(likeBtn.dataset.like); return; }
-
   const delBtn = e.target.closest('[data-del]');
   if (delBtn) { showDeleteConfirm(delBtn.dataset.del); return; }
-
   const toggleBtn = e.target.closest('[data-toggle]');
   if (toggleBtn) {
     const box = document.getElementById('comments-' + toggleBtn.dataset.toggle);
@@ -925,54 +858,470 @@ $('#posts').addEventListener('submit', e => {
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
 /* ============================================================
-   ВСТРОЕННЫЕ САЙТЫ (IFRAME)
+   ИГРЫ И МАРШРУТИЗАЦИЯ
    ============================================================ */
-const SITES = {
-  coffee: {
-    title: 'Кофейня', url: 'neon-coffee.ru',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Georgia,serif;background:#f7efe2;color:#3b2a1a;padding:48px 22px;min-height:100vh}h1{text-align:center;letter-spacing:2px;color:#5b3a1e}.tag{text-align:center;color:#a1835f;font-style:italic;margin:10px 0 42px}.menu{max-width:620px;margin:0 auto;display:grid;gap:12px}.item{background:#fffdf9;border-radius:14px;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 10px rgba(90,60,30,.08);transition:.2s}.item:hover{transform:translateX(8px)}.n{font-weight:bold;font-size:1.05rem}.d{font-size:.85rem;color:#a1835f;margin-top:3px}.p{font-weight:bold;color:#c47b3e;font-size:1.1rem}</style></head><body><h1>Неоновая кофейня</h1><p class="tag">Свежий кофе и тёплая атмосфера</p><div class="menu"><div class="item"><div><div class="n">Эспрессо</div><div class="d">Двойной, крепкий</div></div><div class="p">180 ₽</div></div><div class="item"><div><div class="n">Капучино</div><div class="d">Нежная пенка</div></div><div class="p">240 ₽</div></div><div class="item"><div><div class="n">Латте с лавандой</div><div class="d">Фирменный</div></div><div class="p">290 ₽</div></div></div></body></html>`
+const GAMES = {
+  '2048': {
+    title: '2048', 
+    desc: 'Классическая логическая игра. Соединяйте одинаковые числа, чтобы получить плитку 2048!', 
+    html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+      *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+      body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+      .header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+      .score-box{background:#2a2a35;padding:10px 20px;border-radius:12px;text-align:center}
+      .score-box span{display:block;font-size:.75rem;color:#8b8ba7;text-transform:uppercase;letter-spacing:1px}
+      .score-box b{font-size:1.5rem;color:#7c3aed}
+      .grid{background:#2a2a35;border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:400px;aspect-ratio:1;position:relative}
+      .cell{background:#1a1a24;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;transition:all .15s ease}
+      .cell[data-val="2"]{background:#eee4da;color:#776e65}.cell[data-val="4"]{background:#ede0c8;color:#776e65}
+      .cell[data-val="8"]{background:#f2b179;color:#f9f6f2}.cell[data-val="16"]{background:#f59563;color:#f9f6f2}
+      .cell[data-val="32"]{background:#f67c5f;color:#f9f6f2}.cell[data-val="64"]{background:#f65e3b;color:#f9f6f2}
+      .cell[data-val="128"]{background:#edcf72;color:#f9f6f2;font-size:1.6rem}.cell[data-val="256"]{background:#edcc61;color:#f9f6f2;font-size:1.6rem}
+      .cell[data-val="512"]{background:#edc850;color:#f9f6f2;font-size:1.6rem}.cell[data-val="1024"]{background:#edc53f;color:#f9f6f2;font-size:1.2rem}
+      .cell[data-val="2048"]{background:#edc22e;color:#f9f6f2;font-size:1.2rem;box-shadow:0 0 20px #edc22e}
+      .overlay{position:absolute;inset:0;background:rgba(15,15,19,.9);display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;z-index:10}
+      .overlay h1{font-size:2rem;margin-bottom:10px;color:#7c3aed}
+      .overlay p{color:#8b8ba7;margin-bottom:20px}
+      .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}
+      .btn:hover{background:#6d28d9}
+    </style></head><body>
+      <div class="header"><h1>2048</h1><div class="score-box"><span>Очки</span><b id="score">0</b></div></div>
+      <div class="grid" id="grid"></div>
+      <div class="overlay" id="overlay"><h1 id="ovTitle">Игра окончена</h1><p id="ovDesc">Ваш результат: 0</p><button class="btn" onclick="init()">Заново</button></div>
+      <script>
+        let board, score, gameOver, won;
+        const gridEl = document.getElementById('grid');
+        const scoreEl = document.getElementById('score');
+        const overlay = document.getElementById('overlay');
+        let cells = [];
+        
+        for(let i=0;i<16;i++){const d=document.createElement('div');d.className='cell';gridEl.appendChild(d);cells.push(d);}
+        
+        function init(){
+          board = Array(16).fill(0); score = 0; gameOver = false; won = false;
+          overlay.style.display = 'none';
+          addRandom(); addRandom(); render();
+        }
+        
+        function addRandom(){
+          const empty = board.map((v,i)=>v===0?i:null).filter(v=>v!==null);
+          if(!empty.length) return;
+          const idx = empty[Math.floor(Math.random()*empty.length)];
+          board[idx] = Math.random()<0.9?2:4;
+        }
+        
+        function render(){
+          scoreEl.textContent = score;
+          for(let i=0;i<16;i++){cells[i].textContent = board[i]||'';cells[i].dataset.val = board[i]||'';}
+        }
+        
+        function move(dir){
+          if(gameOver) return;
+          let moved = false;
+          const getLine = (i) => {
+            let line = [];
+            for(let j=0;j<4;j++){
+              let idx = dir==='left'||dir==='right' ? i*4+j : j*4+i;
+              line.push({v:board[idx], idx});
+            }
+            if(dir==='right'||dir==='down') line.reverse();
+            return line;
+          };
+          
+          for(let i=0;i<4;i++){
+            let line = getLine(i);
+            let vals = line.map(c=>c.v).filter(v=>v!==0);
+            let merged = [];
+            for(let j=0;j<vals.length;j++){
+              if(j<vals.length-1 && vals[j]===vals[j+1]){
+                let val = vals[j]*2; merged.push(val); score += val;
+                if(val===2048) won=true;
+                j++;
+              } else merged.push(vals[j]);
+            }
+            while(merged.length<4) merged.push(0);
+            if(dir==='right'||dir==='down') merged.reverse();
+            for(let j=0;j<4;j++){
+              if(board[line[j].idx] !== merged[j]){
+                board[line[j].idx] = merged[j]; moved = true;
+              }
+            }
+          }
+          
+          if(moved){
+            addRandom(); render();
+            if(checkGameOver()){ gameOver = true; overlay.style.display='flex'; document.getElementById('ovTitle').textContent='Игра окончена'; document.getElementById('ovDesc').textContent='Ваш результат: '+score; window.parent.postMessage({type:'GAME_OVER', game:'2048', score:score},'*'); }
+            else if(won){ won = false; window.parent.postMessage({type:'GAME_OVER', game:'2048', score:score},'*'); }
+          }
+        }
+        
+        function checkGameOver(){
+          if(board.includes(0)) return false;
+          for(let i=0;i<16;i++){
+            let r=i%4, c=Math.floor(i/4);
+            if(r<3 && board[i]===board[i+1]) return false;
+            if(c<3 && board[i]===board[i+4]) return false;
+          }
+          return true;
+        }
+        
+        window.addEventListener('keydown', e=>{
+          if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+          if(e.key==='ArrowLeft') move('left');
+          if(e.key==='ArrowRight') move('right');
+          if(e.key==='ArrowUp') move('up');
+          if(e.key==='ArrowDown') move('down');
+        });
+        
+        let touchStartX=0, touchStartY=0;
+        window.addEventListener('touchstart', e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;},{passive:true});
+        window.addEventListener('touchend', e=>{
+          let dx=e.changedTouches[0].clientX-touchStartX, dy=e.changedTouches[0].clientY-touchStartY;
+          if(Math.abs(dx)<30 && Math.abs(dy)<30) return;
+          if(Math.abs(dx)>Math.abs(dy)) dx>0?move('right'):move('left');
+          else dy>0?move('down'):move('up');
+        },{passive:true});
+        
+        init();
+      <\/script>
+    </body></html>`
   },
-  space: {
-    title: 'Космо-блог', url: 'cosmo-notes.space',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#e6e6ff;min-height:100vh;padding:52px 22px;background:#08031c;background-image:radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent),radial-gradient(1.4px 1.4px at 78% 12%, #c4b5fd, transparent),radial-gradient(1.8px 1.8px at 42% 62%, #fff, transparent)}h1{text-align:center;background:linear-gradient(100deg,#fff,#a78bfa);-webkit-background-clip:text;color:transparent}.tag{text-align:center;color:#8b8bb0;margin:12px 0 46px}.posts{max-width:660px;margin:0 auto;display:grid;gap:18px}.post{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px}.date{color:#a78bfa;font-weight:700;font-size:.8rem}.post h2{margin:9px 0 10px}.post p{color:#a5a5c4;line-height:1.6}</style></head><body><h1>Космо-блог</h1><p class="tag">Заметки о Вселенной</p><div class="posts"><div class="post"><div class="date">12 марта</div><h2>Почему небо тёмное?</h2><p>Если звёзд бесконечно много, почему всё небо не светится? Это фотометрический парадокс.</p></div><div class="post"><div class="date">28 февраля</div><h2>Нейтронная звезда</h2><p>Вещество в нейтронной звезде сжато так сильно, что чайная ложка весила бы миллиард тонн.</p></div></div></body></html>`
+  'memory': {
+    title: 'Найди пару',
+    desc: 'Логическая игра на память. Переворачивайте карточки и находите одинаковые пары за минимальное время!',
+    html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+      *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+      body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+      .header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+      .score-box{background:#2a2a35;padding:10px 20px;border-radius:12px;text-align:center}
+      .score-box span{display:block;font-size:.75rem;color:#8b8ba7;text-transform:uppercase;letter-spacing:1px}
+      .score-box b{font-size:1.5rem;color:#7c3aed}
+      .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:400px;perspective:1000px}
+      .card{aspect-ratio:1;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .4s;border-radius:10px}
+      .card.flipped{transform:rotateY(180deg)}
+      .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+      .front{background:#2a2a35;border:2px solid #3a3a45}
+      .back{background:#7c3aed;transform:rotateY(180deg);color:#fff}
+      .overlay{position:fixed;inset:0;background:rgba(15,15,19,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+      .overlay h1{font-size:2rem;margin-bottom:10px;color:#7c3aed}
+      .overlay p{color:#8b8ba7;margin-bottom:20px}
+      .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}
+    </style></head><body>
+      <div class="header"><h1>Найди пару</h1><div class="score-box"><span>Ходы</span><b id="moves">0</b></div></div>
+      <div class="grid" id="grid"></div>
+      <div class="overlay" id="overlay"><h1>Победа!</h1><p id="ovDesc">Вы справились за 0 ходов</p><button class="btn" onclick="init()">Ещё раз</button></div>
+      <script>
+        const icons = ['🚀','👾','🎮','🎲','⚡','🌟','🔥','💎'];
+        let deck = [], flipped = [], matched = 0, moves = 0, lock = false;
+        const grid = document.getElementById('grid');
+        
+        function init(){
+          deck = [...icons, ...icons].sort(()=>Math.random()-0.5);
+          flipped = []; matched = 0; moves = 0; lock = false;
+          document.getElementById('moves').textContent = '0';
+          document.getElementById('overlay').style.display = 'none';
+          grid.innerHTML = '';
+          
+          deck.forEach((icon, idx) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = '<div class="face front"></div><div class="face back">'+icon+'</div>';
+            card.addEventListener('click', ()=>flip(card, icon));
+            grid.appendChild(card);
+          });
+        }
+        
+        function flip(card, icon){
+          if(lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          card.classList.add('flipped');
+          flipped.push({card, icon});
+          
+          if(flipped.length === 2){
+            moves++; document.getElementById('moves').textContent = moves;
+            lock = true;
+            if(flipped[0].icon === flipped[1].icon){
+              setTimeout(()=>{
+                flipped[0].card.classList.add('matched');
+                flipped[1].card.classList.add('matched');
+                matched += 2; flipped = []; lock = false;
+                if(matched === deck.length) win();
+              }, 500);
+            } else {
+              setTimeout(()=>{
+                flipped[0].card.classList.remove('flipped');
+                flipped[1].card.classList.remove('flipped');
+                flipped = []; lock = false;
+              }, 800);
+            }
+          }
+        }
+        
+        function win(){
+          document.getElementById('overlay').style.display = 'flex';
+          document.getElementById('ovDesc').textContent = 'Вы справились за ' + moves + ' ходов';
+          const score = Math.max(0, 1000 - moves * 10);
+          window.parent.postMessage({type:'GAME_OVER', game:'memory', score:score},'*');
+        }
+        
+        init();
+      <\/script>
+    </body></html>`
   },
-  pixel: {
-    title: 'Галерея', url: 'pixel-gallery.art',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:monospace;background:#0d1117;color:#c9d1d9;min-height:100vh;padding:48px 22px}h1{text-align:center;color:#39d353;text-transform:uppercase}.tag{text-align:center;color:#6e7681;margin-bottom:46px}.gallery{display:flex;justify-content:center;gap:34px;flex-wrap:wrap}.art{background:#161b22;border:2px solid #30363d;border-radius:10px;padding:22px;text-align:center}.screen{display:grid;gap:2px;justify-content:center;margin-bottom:14px}.px{width:14px;height:14px;border-radius:2px}</style></head><body><h1>Pixel Gallery</h1><p class="tag">// 8-битные пришельцы</p><div class="gallery" id="g"></div><script>const arts=[{name:'A',color:'#39d353',px:['..X.....X..','...X...X...','..XXXXXXX..','.XX.XXX.XX.','XXXXXXXXXXX','X.XXXXXXX.X','X.X.....X.X','...XX.XX...']},{name:'B',color:'#58a6ff',px:['...X...X...','..XXXXXXX..','.XX.XXX.XX.','XXXXXXXXXXX','X.XXXXXXX.X','X.X.....X.X','..X.....X..','..X.....X..']}];const g=document.getElementById('g');arts.forEach(a=>{const c=document.createElement('div');c.className='art';const s=document.createElement('div');s.className='screen';s.style.gridTemplateColumns='repeat('+a.px[0].length+',14px)';a.px.forEach(r=>{for(const ch of r){const cell=document.createElement('div');cell.className='px';if(ch==='X'){cell.style.background=a.color;cell.style.boxShadow='0 0 10px '+a.color+'66'}s.appendChild(cell)}});c.appendChild(s);g.appendChild(c)})<\/script></body></html>`
-  },
-  game: {
-    title: 'Мини-игра', url: 'click-challenge.game',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{height:100vh;overflow:hidden;font-family:system-ui;color:#fff;background:radial-gradient(circle,#1b1040,#07030f);display:flex;align-items:center;justify-content:center}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:18px 26px;font-size:1.15rem;font-weight:800}#hud span{color:#facc15}#target{position:absolute;width:74px;height:74px;border-radius:50%;display:none;cursor:pointer;background:radial-gradient(circle at 35% 32%,#fde68a,#f59e0b,#dc2626);box-shadow:0 0 34px rgba(245,158,11,.65);transition:transform .1s}#target:active{transform:scale(.86)}#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(7,3,15,.85);gap:16px}#start button{font-size:1rem;font-weight:800;padding:14px 38px;border-radius:12px;background:#f97316;color:#fff;border:0;cursor:pointer}</style></head><body><div id="hud"><div>Очки: <span id="score">0</span></div><div>Время: <span id="time">20</span>с</div></div><div id="target"></div><div id="start"><h1>Поймай мишень!</h1><button id="btn">Начать</button></div><script>const target=document.getElementById('target'),scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),start=document.getElementById('start'),btn=document.getElementById('btn');let score=0,timeLeft=20,timer=null,running=false;function place(){const s=74,w=innerWidth,h=innerHeight;target.style.left=Math.random()*(w-s-24)+12+'px';target.style.top=Math.random()*(h-s-24)+12+'px'}function startGame(){score=0;timeLeft=20;running=true;scoreEl.textContent='0';timeEl.textContent='20';start.style.display='none';target.style.display='block';place();clearInterval(timer);timer=setInterval(()=>{timeLeft--;timeEl.textContent=timeLeft;if(timeLeft<=0)endGame()},1000)}function endGame(){running=false;clearInterval(timer);target.style.display='none';start.style.display='flex';start.querySelector('h1').textContent='Результат: '+score;btn.textContent='Ещё раз'}target.addEventListener('click',e=>{e.stopPropagation();if(!running)return;score++;scoreEl.textContent=score;place()});btn.addEventListener('click',startGame);<\/script></body></html>`
-  },
-  portfolio: {
-    title: 'Портфолио', url: 'alex-dev.pw',
-    html: `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui;background:#0f1220;color:#e2e8f0;min-height:100vh;padding:56px 22px}.wrap{max-width:680px;margin:0 auto}.hero{display:flex;align-items:center;gap:22px;margin-bottom:46px}.ava{width:88px;height:88px;border-radius:26px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:2.2rem}h1{font-size:1.9rem}.hero p{color:#94a3b8;margin-top:6px}h2{font-size:.78rem;letter-spacing:2px;color:#64748b;margin:38px 0 16px}.skill{margin-bottom:15px}.top{display:flex;justify-content:space-between;font-size:.87rem;margin-bottom:7px}.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#8b5cf6)}.proj{background:#161a2e;border:1px solid #232a45;border-radius:14px;padding:18px;margin-bottom:10px}.proj h3{font-size:1rem;margin-bottom:6px}.proj p{font-size:.87rem;color:#94a3b8}</style></head><body><div class="wrap"><div class="hero"><div class="ava">👨‍💻</div><div><h1>Алексей Дев</h1><p>Frontend-разработчик</p></div></div><h2>Навыки</h2><div class="skill"><div class="top"><span>HTML/CSS</span><b>95%</b></div><div class="bar"><i style="width:95%"></i></div></div><div class="skill"><div class="top"><span>JS</span><b>88%</b></div><div class="bar"><i style="width:88%"></i></div></div><h2>Проекты</h2><div class="proj"><h3>Портал</h3><p>Хаб с мини-сайтами</p></div></div></body></html>`
+  'snake': {
+    title: 'Змейка',
+    desc: 'Классическая аркада. Управляйте змейкой, собирайте еду и не врезайтесь в стены или себя!',
+    html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+      *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+      body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+      .header{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+      .score-box{background:#2a2a35;padding:10px 20px;border-radius:12px;text-align:center}
+      .score-box span{display:block;font-size:.75rem;color:#8b8ba7;text-transform:uppercase;letter-spacing:1px}
+      .score-box b{font-size:1.5rem;color:#7c3aed}
+      canvas{background:#1a1a24;border-radius:12px;box-shadow:0 0 30px rgba(124,58,237,.2);max-width:100%;max-height:70vh}
+      .overlay{position:fixed;inset:0;background:rgba(15,15,19,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+      .overlay h1{font-size:2rem;margin-bottom:10px;color:#7c3aed}
+      .overlay p{color:#8b8ba7;margin-bottom:20px}
+      .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s}
+      .controls{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+      .d-pad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px);gap:5px}
+      .d-btn{background:#2a2a35;border:0;border-radius:8px;color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+      .d-btn:active{background:#7c3aed}
+    </style></head><body>
+      <div class="header"><h1>Змейка</h1><div class="score-box"><span>Счёт</span><b id="score">0</b></div></div>
+      <canvas id="game" width="400" height="400"></canvas>
+      <div class="overlay" id="overlay"><h1>Игра окончена</h1><p id="ovDesc">Ваш счёт: 0</p><button class="btn" onclick="init()">Заново</button></div>
+      
+      <div class="controls">
+        <div class="d-pad">
+          <div></div><button class="d-btn" onclick="setDir(0,-1)">↑</button><div></div>
+          <button class="d-btn" onclick="setDir(-1,0)">←</button>
+          <button class="d-btn" onclick="setDir(0,1)">↓</button>
+          <button class="d-btn" onclick="setDir(1,0)">→</button>
+        </div>
+      </div>
+
+      <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        let snake, food, dx, dy, score, gameOver, speed, timer;
+        
+        function init(){
+          snake = [{x:10,y:10}];
+          food = {x:15,y:10};
+          dx = 1; dy = 0;
+          score = 0; gameOver = false; speed = 120;
+          document.getElementById('score').textContent = '0';
+          document.getElementById('overlay').style.display = 'none';
+          clearInterval(timer);
+          timer = setInterval(update, speed);
+        }
+        
+        function setDir(nx, ny){
+          if(gameOver) return;
+          if(dx === -nx && dy === -ny) return;
+          dx = nx; dy = ny;
+        }
+        
+        window.addEventListener('keydown', e=>{
+          if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+          if(e.key==='ArrowUp') setDir(0,-1);
+          if(e.key==='ArrowDown') setDir(0,1);
+          if(e.key==='ArrowLeft') setDir(-1,0);
+          if(e.key==='ArrowRight') setDir(1,0);
+        });
+        
+        let touchStartX=0, touchStartY=0;
+        window.addEventListener('touchstart', e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;},{passive:true});
+        window.addEventListener('touchend', e=>{
+          let tdx=e.changedTouches[0].clientX-touchStartX, tdy=e.changedTouches[0].clientY-touchStartY;
+          if(Math.abs(tdx)<30 && Math.abs(tdy)<30) return;
+          if(Math.abs(tdx)>Math.abs(tdy)) setDir(tdx>0?1:-1, 0);
+          else setDir(0, tdy>0?1:-1);
+        },{passive:true});
+        
+        function update(){
+          if(gameOver) return;
+          const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+          
+          if(head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount){
+            return endGame();
+          }
+          for(let i=0; i<snake.length; i++){
+            if(snake[i].x === head.x && snake[i].y === head.y) return endGame();
+          }
+          
+          snake.unshift(head);
+          
+          if(head.x === food.x && head.y === food.y){
+            score += 10;
+            document.getElementById('score').textContent = score;
+            spawnFood();
+            if(speed > 50) { speed -= 2; clearInterval(timer); timer = setInterval(update, speed); }
+          } else {
+            snake.pop();
+          }
+          draw();
+        }
+        
+        function spawnFood(){
+          food = {
+            x: Math.floor(Math.random()*tileCount),
+            y: Math.floor(Math.random()*tileCount)
+          };
+          for(let s of snake){
+            if(s.x===food.x && s.y===food.y) return spawnFood();
+          }
+        }
+        
+        function draw(){
+          ctx.fillStyle = '#1a1a24';
+          ctx.fillRect(0,0,canvas.width,canvas.height);
+          
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(food.x*gridSize+gridSize/2, food.y*gridSize+gridSize/2, gridSize/2-2, 0, Math.PI*2);
+          ctx.fill();
+          
+          snake.forEach((s, i)=>{
+            ctx.fillStyle = i===0 ? '#7c3aed' : '#6d28d9';
+            ctx.beginPath();
+            ctx.roundRect(s.x*gridSize+2, s.y*gridSize+2, gridSize-4, gridSize-4, 4);
+            ctx.fill();
+          });
+        }
+        
+        function endGame(){
+          gameOver = true;
+          clearInterval(timer);
+          document.getElementById('overlay').style.display = 'flex';
+          document.getElementById('ovDesc').textContent = 'Ваш счёт: ' + score;
+          window.parent.postMessage({type:'GAME_OVER', game:'snake', score:score},'*');
+        }
+        
+        init();
+      <\/script>
+    </body></html>`
   }
 };
 
 const view = document.getElementById('view');
-const frame = document.getElementById('frame');
+const viewContent = document.getElementById('viewContent');
 const urlEl = document.getElementById('url');
 let currentKey = null;
+let currentGameKey = null;
 
 function render(){
-  const key = location.hash.replace(/^#\/?/, '');
-  if (key && SITES[key]) {
-    if (currentKey !== key) {
-      frame.srcdoc = SITES[key].html;
-      urlEl.textContent = 'https://' + SITES[key].url;
-      currentKey = key;
-    }
+  const hash = location.hash.replace(/^#\/?/, '');
+  
+  // Обновляем активную кнопку в сайдбаре
+  document.querySelectorAll('.app-item').forEach(el => el.classList.remove('active'));
+  if (hash === 'games') $('#navGames').classList.add('active');
+  else if (hash === '') $('#navWall').classList.add('active');
+  else if (hash.includes('games/')) $('#navGames').classList.add('active');
+
+  if (hash === 'games') {
+    // Экран выбора игр
     view.style.display = 'flex';
-  } else {
-    view.style.display = 'none';
-    currentKey = null;
+    urlEl.textContent = 'portal.local/games';
+    currentKey = 'hub';
+    currentGameKey = null;
+    viewContent.innerHTML = `
+      <div class="games-hub">
+        <h1 style="font-size:2rem;text-align:center;">Игровой хаб</h1>
+        <p style="color:var(--text-muted);margin-top:8px;">Выберите игру и побейте рекорд!</p>
+        <div class="games-grid">
+          ${Object.keys(GAMES).map(key => `
+            <div class="game-card" onclick="location.hash='#/games/${key}'">
+              <h3>${GAMES[key].title}</h3>
+              <p>${GAMES[key].desc}</p>
+              <div class="play-btn">Играть</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return;
   }
+
+  if (hash.startsWith('games/')) {
+    const key = hash.split('/')[1];
+    if (GAMES[key]) {
+      view.style.display = 'flex';
+      urlEl.textContent = 'portal.local/games/' + key;
+      
+      if (currentGameKey !== key) {
+        currentGameKey = key;
+        viewContent.innerHTML = `
+          <div class="game-frame-container">
+            <iframe id="gameIframe"></iframe>
+            <div class="leaderboard-panel">
+              <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M8 21h8m-4-4v4m-7-4h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"></path></svg> Топ 10</h3>
+              <div class="lb-list" id="lbList"><div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Загрузка...</div></div>
+            </div>
+          </div>
+        `;
+        document.getElementById('gameIframe').srcdoc = GAMES[key].html;
+        loadLeaderboard(key);
+      }
+      return;
+    }
+  }
+
+  // Если хэш не совпал (например, пустой или старый), скрываем окно
+  view.style.display = 'none';
+  currentKey = null;
+  currentGameKey = null;
 }
 
+function loadLeaderboard(gameKey) {
+  const listEl = document.getElementById('lbList');
+  if (!listEl) return;
+  
+  db.ref('leaderboard/' + gameKey).on('value', snap => {
+    const data = [];
+    snap.forEach(child => data.push(child.val()));
+    
+    // Сортируем по убыванию очков
+    data.sort((a, b) => b.score - a.score);
+    
+    if (!data.length) {
+      listEl.innerHTML = '<div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Пока нет рекордов. Станьте первым!</div>';
+      return;
+    }
+    
+    listEl.innerHTML = data.slice(0, 10).map((item, idx) => `
+      <div class="lb-item">
+        <span class="name">${idx+1}. ${esc(item.user)}</span>
+        <span class="score">${item.score}</span>
+      </div>
+    `).join('');
+  });
+}
+
+// Слушаем сообщения от игр
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'GAME_OVER') {
+    const u = currentUser();
+    if (u) {
+      db.ref('leaderboard/' + e.data.game).push({
+        user: u.name,
+        score: e.data.score,
+        ts: Date.now()
+      });
+    }
+  }
+});
+
 document.getElementById('back').onclick = () => {
-  if (history.length > 1 && location.hash) history.back();
-  else location.hash = '';
+  const hash = location.hash.replace(/^#\/?/, '');
+  if (hash.startsWith('games/')) {
+    location.hash = '#/games'; // Из игры возвращаемся в хаб игр
+  } else {
+    location.hash = ''; // Из хаба возвращаемся на стену
+  }
 };
 window.addEventListener('hashchange', render);
 
