@@ -149,7 +149,8 @@
   .voice-modal.open { display: flex; animation: fadeIn .2s ease; }
   .voice-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; width: 100%; max-width: 450px; padding: 30px; text-align: center; position: relative; }
   .voice-card h2 { margin-bottom: 20px; }
-  .voice-status { font-size: .9rem; color: var(--text-muted); margin-bottom: 24px; }
+  .voice-status { font-size: .9rem; color: var(--text-muted); margin-bottom: 24px; font-weight: 600; }
+  .voice-status.connected { color: #10b981; }
   .voice-users { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; min-height: 60px; }
   .voice-user { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 60px; }
   .voice-user img { width: 44px; height: 44px; border-radius: 50%; background: var(--border); }
@@ -161,6 +162,9 @@
   .voice-btn.mic.muted { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
   .voice-btn.leave { background: var(--danger); color: #fff; }
   .voice-btn:hover { transform: scale(1.05); }
+
+  /* Аудио контейнер (скрыт, но активен) */
+  #audioContainer { position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; }
 
   /* ================= ПРАВАЯ КОЛОНКА ================= */
   .right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 72px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0; overflow: hidden; transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 60; }
@@ -298,7 +302,6 @@
     <div class="voice-users" id="voiceUsers"></div>
     
     <div class="voice-controls" id="voiceControls" style="display:none;">
-      <!-- Иконка микрофона (Меняется через JS) -->
       <button class="voice-btn mic" id="micBtn" onclick="toggleMic()">
         <svg id="micIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -308,7 +311,6 @@
         </svg>
       </button>
       
-      <!-- Кнопка выхода (Единственный способ закрыть окно) -->
       <button class="voice-btn leave" onclick="leaveVoice()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
       </button>
@@ -316,14 +318,14 @@
 
     <button class="btn primary wide" id="joinVoiceBtn" onclick="joinVoice()" style="margin-top:20px;">Подключиться</button>
     
-    <!-- Скрытый контейнер для аудио -->
-    <div id="audioContainer" style="display:none;"></div>
-    <!-- Подсказка, если браузер блокирует звук -->
-    <div id="audioBlockedHint" style="display:none; margin-top:15px; font-size:0.8rem; color:var(--danger);">
-      Нажмите на любое место на странице, чтобы включить звук.
+    <div id="audioBlockedHint" style="display:none; margin-top:20px;">
+      <button class="btn primary wide" onclick="forceAudioPlay()" style="animation: pulse 2s infinite;">🔊 ВКЛЮЧИТЬ ЗВУК</button>
     </div>
   </div>
 </div>
+
+<!-- АУДИО ЭЛЕМЕНТЫ (вне модалки, чтобы браузер не блокировал) -->
+<div id="audioContainer"></div>
 
 <!-- ПРАВАЯ КОЛОНКА -->
 <aside class="right-sidebar" id="rightSidebar">
@@ -519,24 +521,6 @@ let baskevichiData = {};
 let isAdmin = false;
 let isBaskevichi = false;
 let currentChatTab = 'general'; 
-
-// Переменные голосового чата
-let localStream = null;
-let voiceRoomId = null;
-let peerConnections = {};
-let currentVoiceTab = 'general';
-let isMuted = false;
-
-// Улучшенный список STUN серверов (повышает шанс соединения)
-const rtcConfig = { 
-  iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun3.l.google.com:19302' },
-    { urls: 'stun:stun4.l.google.com:19302' }
-  ] 
-};
 
 db.ref('admins').on('value', snap => { adminsData = snap.val() || {}; updateCurrentUser(); });
 db.ref('roles').on('value', snap => { baskevichiData = snap.val() || {}; updateCurrentUser(); });
@@ -974,7 +958,7 @@ $('#posts').addEventListener('submit', e => {
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
 /* ============================================================
-   ГОЛОСОВОЙ ЧАТ (WEBRTC ПОЛНОСТЬЮ ПЕРЕПИСАН)
+   ГОЛОСОВОЙ ЧАТ (WEBRTC - МАКСИМАЛЬНО НАДЕЖНАЯ ВЕРСИЯ)
    ============================================================ */
 const voiceModal = document.getElementById('voiceModal');
 const joinBtn = document.getElementById('joinVoiceBtn');
@@ -983,7 +967,32 @@ const voiceUsersContainer = document.getElementById('voiceUsers');
 const voiceStatus = document.getElementById('voiceStatus');
 const audioBlockedHint = document.getElementById('audioBlockedHint');
 
-let pendingCandidates = {}; // Очередь для ICE-кандидатов, приходящих слишком рано
+let localStream = null;
+let voiceRoomId = null;
+let peerConnections = {};
+let currentVoiceTab = 'general';
+let isMuted = false;
+let pendingCandidates = {}; // Очередь для ICE-кандидатов
+let remoteStreams = {}; // Для принудительного воспроизведения
+
+// Используем TURN сервера, чтобы пробить NAT (роутеры)
+const rtcConfig = { 
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    {
+      urls: "turn:openrelay.metered.ca:80",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    }
+  ],
+  iceCandidatePoolSize: 10
+};
 
 function openVoiceModal() {
   if (!currentUser()) { openAuth(); return; }
@@ -995,10 +1004,7 @@ function switchVoiceTab(tab) {
   if (tab === 'baskevichi' && !isBaskevichi) return;
   currentVoiceTab = tab;
   document.querySelectorAll('#voiceTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  
-  if (voiceRoomId) {
-    leaveVoice();
-  }
+  if (voiceRoomId) leaveVoice();
 }
 
 async function joinVoice() {
@@ -1008,99 +1014,87 @@ async function joinVoice() {
   voiceRoomId = currentVoiceTab;
   joinBtn.style.display = 'none';
   voiceControls.style.display = 'flex';
-  voiceStatus.textContent = 'Подключение...';
+  voiceStatus.textContent = 'Запрос доступа к микрофону...';
   voiceUsersContainer.innerHTML = '';
   audioBlockedHint.style.display = 'none';
 
   try {
-    // 1. Получаем микрофон
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    // Получаем микрофон с шумоподавлением
+    localStream = await navigator.mediaDevices.getUserMedia({ 
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, 
+      video: false 
+    });
     
-    // 2. Регистрируем себя в комнате
+    voiceStatus.textContent = 'Подключение к комнате...';
+
+    // Регистрируемся в комнате
     const myRef = db.ref(`voice_signals/${voiceRoomId}/users/${u.name}`);
     await myRef.set({ joined: Date.now() });
     myRef.onDisconnect().remove();
 
-    // 3. Слушаем подключение других людей
+    // Слушаем пользователей в комнате
     db.ref(`voice_signals/${voiceRoomId}/users`).on('child_added', snap => {
       const peerId = snap.key;
       if (peerId !== u.name && !peerConnections[peerId]) {
-        // Инициатором соединения становится тот, чей ник "больше" по алфавиту.
-        // Это предотвращает ситуацию, когда оба звонят друг другу одновременно (Glare).
-        const isInitiator = u.name > peerId;
+        // Инициатор — тот, чье имя "меньше" (чтобы не было гонки)
+        const isInitiator = u.name < peerId;
         createPeerConnection(peerId, isInitiator);
       }
       renderVoiceUsers();
     });
 
-    // Слушаем отключение других
     db.ref(`voice_signals/${voiceRoomId}/users`).on('child_removed', snap => {
       const peerId = snap.key;
-      if (peerConnections[peerId]) {
-        peerConnections[peerId].close();
-        delete peerConnections[peerId];
-      }
-      const audioEl = document.getElementById('audio-' + peerId);
-      if (audioEl) audioEl.remove();
+      closePeerConnection(peerId);
       renderVoiceUsers();
     });
 
-    // 4. Слушаем сигналы (Offer, Answer, Candidate)
-    // Каждый пользователь слушает ветку со своим именем
-    db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).on('value', async snap => {
-      const data = snap.val();
-      if (!data) return;
-      
-      for (const [senderId, signal] of Object.entries(data)) {
-        const pc = peerConnections[senderId];
-        if (!pc) continue;
+    // Слушаем личные сигналы (Offer/Answer/Candidates)
+    db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).on('child_added', async snap => {
+      const senderId = snap.key;
+      const signalData = snap.val();
+      const pc = peerConnections[senderId];
+      if (!pc) return;
 
-        try {
-          if (signal.offer) {
-            console.log("Получен Offer от", senderId);
-            await pc.setRemoteDescription(new RTCSessionDescription(signal.offer));
-            await processPendingCandidates(senderId);
-            
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            db.ref(`voice_signals/${voiceRoomId}/signals/${senderId}/${u.name}`).set({ answer });
-          } 
-          else if (signal.answer) {
-            console.log("Получен Answer от", senderId);
-            await pc.setRemoteDescription(new RTCSessionDescription(signal.answer));
-            await processPendingCandidates(senderId);
-          } 
-          else if (signal.candidate) {
-            if (pc.remoteDescription) {
-              await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-            } else {
-              // Если remoteDescription еще не установлен, кидаем в очередь
-              if(!pendingCandidates[senderId]) pendingCandidates[senderId] = [];
-              pendingCandidates[senderId].push(signal.candidate);
-            }
-          }
+      try {
+        if (signalData.offer) {
+          await pc.setRemoteDescription(new RTCSessionDescription(signalData.offer));
+          await processPendingCandidates(senderId);
           
-          // Очищаем обработанный сигнал из базы, чтобы не спамить
-          db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}/${senderId}`).remove();
-        } catch (err) {
-          console.error("Ошибка обработки сигнала:", err);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          db.ref(`voice_signals/${voiceRoomId}/signals/${senderId}/${u.name}`).set({ answer });
+        } 
+        else if (signalData.answer) {
+          await pc.setRemoteDescription(new RTCSessionDescription(signalData.answer));
+          await processPendingCandidates(senderId);
+        } 
+        else if (signalData.candidate) {
+          if (pc.remoteDescription && pc.remoteDescription.type) {
+            await pc.addIceCandidate(new RTCIceCandidate(signalData.candidate));
+          } else {
+            if(!pendingCandidates[senderId]) pendingCandidates[senderId] = [];
+            pendingCandidates[senderId].push(signalData.candidate);
+          }
         }
+      } catch (err) {
+        console.error("Ошибка сигнала:", err);
       }
     });
 
     voiceStatus.textContent = 'Вы в голосовом чате';
-    toggleMic(); // Включаем микрофон по умолчанию
+    toggleMic();
 
   } catch (err) {
     console.error(err);
-    voiceStatus.textContent = 'Ошибка доступа к микрофону. Проверьте разрешения браузера.';
+    voiceStatus.textContent = 'Ошибка доступа к микрофону';
     leaveVoice();
   }
 }
 
 async function processPendingCandidates(peerId) {
-  if (pendingCandidates[peerId] && pendingCandidates[peerId].length > 0) {
-    const pc = peerConnections[peerId];
+  const pc = peerConnections[peerId];
+  if (pendingCandidates[peerId]) {
     for (const cand of pendingCandidates[peerId]) {
       try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
     }
@@ -1113,50 +1107,63 @@ async function createPeerConnection(peerId, isInitiator) {
   const pc = new RTCPeerConnection(rtcConfig);
   peerConnections[peerId] = pc;
 
-  // Добавляем свои аудио-треки
   localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
-  // Создаем невидимый элемент <audio> для прослушивания
-  if (!document.getElementById('audio-' + peerId)) {
-    const audio = document.createElement('audio');
+  // Создаем аудиоэлемент в body (чтобы не блокировался)
+  let audio = document.getElementById('audio-' + peerId);
+  if (!audio) {
+    audio = document.createElement('audio');
     audio.id = 'audio-' + peerId;
     audio.autoplay = true;
-    // Принудительно играем, чтобы обойти блокировку автовоспроизведения
     audio.setAttribute('playsinline', 'true');
     document.getElementById('audioContainer').appendChild(audio);
   }
 
-  // Когда приходит аудиопоток от собеседника
   pc.ontrack = (event) => {
-    const audio = document.getElementById('audio-' + peerId);
-    if (audio) {
-      audio.srcObject = event.streams[0];
-      // Пытаемся воспроизвести
-      audio.play().catch(err => {
-        console.warn("Автовоспроизведение заблокировано", err);
-        audioBlockedHint.style.display = 'block';
-        // Добавляем обработчик клика по странице, чтобы разблокировать звук
-        document.body.addEventListener('click', () => {
-          audio.play().then(() => {
-             audioBlockedHint.style.display = 'none';
-          }).catch(e=>{});
-        }, { once: true });
-      });
-    }
+    remoteStreams[peerId] = event.streams[0];
+    audio.srcObject = event.streams[0];
+    forceAudioPlay(); // Пытаемся включить звук
   };
 
-  // Отправка наших ICE-кандидатов
+  // Отправляем свои ICE-кандидаты
   pc.onicecandidate = (event) => {
     if (event.candidate) {
       db.ref(`voice_signals/${voiceRoomId}/signals/${peerId}/${u.name}`).set({ candidate: event.candidate });
     }
   };
 
-  // Если мы инициатор — создаем Offer
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') {
+      voiceStatus.textContent = 'Соединение установлено';
+      voiceStatus.classList.add('connected');
+    } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      voiceStatus.textContent = 'Соединение потеряно...';
+      voiceStatus.classList.remove('connected');
+    }
+  };
+
   if (isInitiator) {
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     db.ref(`voice_signals/${voiceRoomId}/signals/${peerId}/${u.name}`).set({ offer });
+  }
+}
+
+function forceAudioPlay() {
+  let allPlayed = true;
+  Object.keys(remoteStreams).forEach(peerId => {
+    const audio = document.getElementById('audio-' + peerId);
+    if (audio && audio.paused) {
+      audio.play().catch(err => {
+        allPlayed = false;
+      });
+    }
+  });
+  
+  if (!allPlayed) {
+    audioBlockedHint.style.display = 'block';
+  } else {
+    audioBlockedHint.style.display = 'none';
   }
 }
 
@@ -1180,7 +1187,6 @@ function toggleMic() {
   
   if (isMuted) {
     btn.classList.add('muted');
-    // Иконка перечеркнутого микрофона (Вариант А)
     icon.innerHTML = `
       <line x1="1" y1="1" x2="23" y2="23"></line>
       <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
@@ -1190,7 +1196,6 @@ function toggleMic() {
     `;
   } else {
     btn.classList.remove('muted');
-    // Обычная иконка микрофона
     icon.innerHTML = `
       <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
       <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -1200,51 +1205,57 @@ function toggleMic() {
   }
 }
 
+function closePeerConnection(peerId) {
+  if (peerConnections[peerId]) {
+    peerConnections[peerId].close();
+    delete peerConnections[peerId];
+  }
+  delete pendingCandidates[peerId];
+  delete remoteStreams[peerId];
+  const audioEl = document.getElementById('audio-' + peerId);
+  if (audioEl) audioEl.remove();
+}
+
 function leaveVoice() {
   const u = currentUser();
   
-  // Очищаем Firebase
   if (u && voiceRoomId) {
     db.ref(`voice_signals/${voiceRoomId}/users/${u.name}`).remove();
+    // Очищаем свои сигналы
     db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).remove();
-    // Отписываемся от всех слушателей, чтобы не было утечек памяти
+    // Отписываемся от слушателей
     db.ref(`voice_signals/${voiceRoomId}/users`).off();
     db.ref(`voice_signals/${voiceRoomId}/signals/${u.name}`).off();
   }
 
-  // Останавливаем микрофон
   if (localStream) {
     localStream.getTracks().forEach(track => track.stop());
     localStream = null;
   }
 
-  // Закрываем все соединения
-  Object.values(peerConnections).forEach(pc => pc.close());
+  Object.keys(peerConnections).forEach(closePeerConnection);
   peerConnections = {};
-  pendingCandidates = {};
+  remoteStreams = {};
 
-  // Чистим UI
   document.getElementById('audioContainer').innerHTML = '';
   voiceRoomId = null;
   
   joinBtn.style.display = 'block';
   voiceControls.style.display = 'none';
   voiceStatus.textContent = 'Не подключено';
+  voiceStatus.classList.remove('connected');
   voiceUsersContainer.innerHTML = '';
   audioBlockedHint.style.display = 'none';
   
-  // Сбрасываем иконку микрофона на "включен"
   isMuted = false;
-  const icon = document.getElementById('micIcon');
   document.getElementById('micBtn').classList.remove('muted');
-  icon.innerHTML = `
+  document.getElementById('micIcon').innerHTML = `
     <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
     <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
     <line x1="12" y1="19" x2="12" y2="23"></line>
     <line x1="8" y1="23" x2="16" y2="23"></line>
   `;
   
-  // Закрываем окно
   voiceModal.classList.remove('open');
 }
 
@@ -1714,5 +1725,12 @@ db.ref('chat').once('value').then(snap => {
 updateCurrentUser();
 render();
 </script>
+<style>
+  @keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(124, 58, 237, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
+  }
+</style>
 </body>
 </html>
