@@ -146,6 +146,30 @@
   .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
   .chat-fab.hidden { transform: scale(0); pointer-events: none; }
 
+  /* ================= МУЗЫКАЛЬНЫЙ ПЛЕЕР ================= */
+  .music-widget {
+    position: fixed; bottom: 20px; right: 90px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 20px; z-index: 90;
+    box-shadow: var(--shadow);
+  }
+  .music-widget button {
+    background: transparent; border: 0; color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .music-widget button:hover { color: var(--accent); }
+  .music-widget input[type=range] {
+    width: 80px; accent-color: var(--accent); cursor: pointer;
+  }
+  .music-widget .track-name {
+    font-size: 0.75rem; color: var(--text-muted); max-width: 100px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  @media (max-width: 900px) {
+    .music-widget { bottom: 80px; right: 20px; } /* Поднимаем на мобилках, чтобы не мешало меню */
+  }
+
   /* ================= ПРАВАЯ КОЛОНКА ================= */
   .right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 72px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0; overflow: hidden; transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 60; }
   .right-sidebar:hover { width: 240px; }
@@ -265,6 +289,27 @@
 <button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Открыть чат">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </button>
+
+<!-- МУЗЫКАЛЬНЫЙ ПЛЕЕР -->
+<audio id="musicPlayer" preload="none"></audio>
+<div class="music-widget">
+  <button id="prevBtn" title="Предыдущий трек">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+  </button>
+  <button id="playPauseBtn" title="Играть/Пауза">
+    <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+    <svg id="pauseIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+  </button>
+  <button id="nextBtn" title="Следующий трек">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+  </button>
+  <span class="track-name" id="trackName">Lo-Fi Radio</span>
+  <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.5">
+  <button id="muteBtn" title="Без звука">
+    <svg id="volumeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+    <svg id="muteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+  </button>
+</div>
 
 <!-- ПРАВАЯ КОЛОНКА -->
 <aside class="right-sidebar" id="rightSidebar">
@@ -886,6 +931,149 @@ $('#posts').addEventListener('submit', e => {
 });
 
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
+
+/* ============================================================
+   МУЗЫКАЛЬНЫЙ ПЛЕЕР (ПЛЕЙЛИСТ + LO-FI)
+   ============================================================ */
+const musicPlayer = document.getElementById('musicPlayer');
+const playPauseBtn = document.getElementById('playPauseBtn');
+const volumeSlider = document.getElementById('volumeSlider');
+const muteBtn = document.getElementById('muteBtn');
+const playIcon = document.getElementById('playIcon');
+const pauseIcon = document.getElementById('pauseIcon');
+const volumeIcon = document.getElementById('volumeIcon');
+const muteIcon = document.getElementById('muteIcon');
+const trackNameEl = document.getElementById('trackName');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+// 1. Бесконечный Lo-Fi поток (работает всегда)
+const lofiStreamUrl = 'https://stream.zeno.fm/0r0xa792kwzuv';
+
+// 2. Плейлист с треками
+// ВАЖНО: Вместо пустых строк вставь прямые ссылки на MP3 файлы
+const trackList = [
+  { name: 'Lo-Fi Radio (24/7)', url: lofiStreamUrl },
+  { name: 'Rae Sremmurd - Swang', url: '' }, // Вставь ссылку сюда
+  { name: 'nkeeei - Толпы кричат', url: '' }, // Вставь ссылку сюда
+  { name: 'rizza, sqwore - Плачь', url: '' }  // Вставь ссылку сюда
+];
+
+let currentTrackIndex = 0;
+
+function loadTrack(index) {
+  if (index < 0) index = trackList.length - 1;
+  if (index >= trackList.length) index = 0;
+  currentTrackIndex = index;
+
+  const track = trackList[index];
+  trackNameEl.textContent = track.name;
+
+  if (track.url && track.url !== '') {
+    musicPlayer.src = track.url;
+    musicPlayer.load();
+    musicPlayer.play().catch(() => {
+      // Если браузер заблокировал автовоспроизведение, просто показываем иконку Play
+      playIcon.style.display = 'block';
+      pauseIcon.style.display = 'none';
+    });
+    playIcon.style.display = 'none';
+    pauseIcon.style.display = 'block';
+    localStorage.setItem('lofi_play', 'true');
+  } else {
+    // Если ссылки нет, показываем сообщение
+    musicPlayer.src = '';
+    trackNameEl.textContent = track.name + ' (нет ссылки)';
+    playIcon.style.display = 'block';
+    pauseIcon.style.display = 'none';
+  }
+}
+
+// Восстанавливаем настройки
+const savedVol = localStorage.getItem('lofi_vol');
+const savedMute = localStorage.getItem('lofi_mute');
+const savedPlay = localStorage.getItem('lofi_play');
+const savedTrackIndex = localStorage.getItem('lofi_track_index');
+
+if (savedVol !== null) {
+  volumeSlider.value = savedVol;
+  musicPlayer.volume = savedVol;
+} else {
+  musicPlayer.volume = 0.5;
+}
+
+if (savedMute === 'true') {
+  musicPlayer.muted = true;
+  volumeIcon.style.display = 'none';
+  muteIcon.style.display = 'block';
+}
+
+if (savedTrackIndex !== null) {
+  currentTrackIndex = parseInt(savedTrackIndex);
+}
+
+loadTrack(currentTrackIndex);
+
+// Навешиваем обработчики
+playPauseBtn.addEventListener('click', () => {
+  if (musicPlayer.paused) {
+    musicPlayer.play().then(() => {
+      playIcon.style.display = 'none';
+      pauseIcon.style.display = 'block';
+      localStorage.setItem('lofi_play', 'true');
+    }).catch(() => {});
+  } else {
+    musicPlayer.pause();
+    playIcon.style.display = 'block';
+    pauseIcon.style.display = 'none';
+    localStorage.setItem('lofi_play', 'false');
+  }
+});
+
+prevBtn.addEventListener('click', () => {
+  loadTrack(currentTrackIndex - 1);
+  localStorage.setItem('lofi_track_index', currentTrackIndex);
+});
+
+nextBtn.addEventListener('click', () => {
+  loadTrack(currentTrackIndex + 1);
+  localStorage.setItem('lofi_track_index', currentTrackIndex);
+});
+
+volumeSlider.addEventListener('input', (e) => {
+  musicPlayer.volume = e.target.value;
+  localStorage.setItem('lofi_vol', e.target.value);
+  if (e.target.value > 0 && musicPlayer.muted) {
+    musicPlayer.muted = false;
+    volumeIcon.style.display = 'block';
+    muteIcon.style.display = 'none';
+    localStorage.setItem('lofi_mute', 'false');
+  }
+});
+
+muteBtn.addEventListener('click', () => {
+  musicPlayer.muted = !musicPlayer.muted;
+  localStorage.setItem('lofi_mute', musicPlayer.muted);
+  if (musicPlayer.muted) {
+    volumeIcon.style.display = 'none';
+    muteIcon.style.display = 'block';
+  } else {
+    volumeIcon.style.display = 'block';
+    muteIcon.style.display = 'none';
+  }
+});
+
+// При окончании трека (если это не поток) переключаем на следующий
+musicPlayer.addEventListener('ended', () => {
+  if (currentTrackIndex < trackList.length - 1) {
+    loadTrack(currentTrackIndex + 1);
+    localStorage.setItem('lofi_track_index', currentTrackIndex);
+  } else {
+    loadTrack(0);
+    localStorage.setItem('lofi_track_index', 0);
+  }
+});
+
 
 /* ============================================================
    ИГРЫ И МАРШРУТИЗАЦИЯ
