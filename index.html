@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Добавлен maximum-scale=1 и user-scalable=no, чтобы телефон не зумил экран при тапах -->
+<!-- Added maximum-scale=1 and user-scalable=no so the phone doesn't zoom on taps -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Портал</title>
+<title>Portal</title>
 <style>
-  /* ================= ТЕМЫ И ПЕРЕМЕННЫЕ ================= */
+  /* ================= THEMES AND VARIABLES ================= */
   :root {
     --bg: #0f0f13;
     --bg-gradient: radial-gradient(circle at 50% 0%, rgba(124,58,237,.15), transparent 60%);
@@ -48,7 +48,7 @@
     min-height: 100vh;
     overflow: hidden;
     transition: background-color .3s, color .3s;
-    -webkit-tap-highlight-color: transparent; /* Убирает синюю рамку при нажатии на телефон */
+    -webkit-tap-highlight-color: transparent; /* Removes the blue outline on tap on phones */
   }
   button, input, textarea { font-family: inherit; }
   
@@ -62,7 +62,7 @@
   .btn.ghost:hover { background: var(--card-hover); }
   .btn.wide { width: 100%; padding: 10px; }
 
-  /* ================= ОСНОВНОЙ КОНТЕНТ ================= */
+  /* ================= MAIN CONTENT ================= */
   .main-content { height: 100vh; height: 100dvh; overflow-y: auto; padding: 40px 20px 100px 20px; display: flex; flex-direction: column; align-items: center; }
   .main-content::-webkit-scrollbar { width: 6px; }
   .main-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
@@ -98,14 +98,14 @@
   .cform input { flex: 1; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; font-size: .85rem; }
   .cform button { width: 32px; border-radius: 8px; border: 0; background: var(--border); color: var(--text); cursor: pointer; }
 
-  /* ================= ЧАТ ================= */
+  /* ================= CHAT ================= */
   .chat-window { position: fixed; bottom: 85px; left: 20px; width: 360px; height: 550px; max-height: calc(100vh - 120px); background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; z-index: 90; opacity: 0; transform: translateY(20px) scale(0.95); pointer-events: none; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
   .chat-window.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
   
   .sb-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--card); }
   .sb-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
   
-  /* Вкладки чата */
+  /* Chat tabs */
   .chat-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--input-bg); }
   .chat-tab { flex: 1; padding: 10px; background: transparent; border: 0; color: var(--text-muted); font-weight: 600; font-size: .85rem; cursor: pointer; transition: .2s; border-bottom: 2px solid transparent; }
   .chat-tab:hover { color: var(--text); }
@@ -131,7 +131,7 @@
   .msg.system { justify-content: center; padding: 8px; text-align: center; }
   .msg.system .txt { color: var(--text-muted); font-size: .8rem; font-style: italic; }
   
-  /* ИСПРАВЛЕННЫЙ ИНПУТ ЧАТА */
+  /* CHAT INPUT AREA */
   .chat-input-area { 
     padding: 12px; 
     border-top: 1px solid var(--border); 
@@ -180,7 +180,7 @@
   .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
   .chat-fab.hidden { transform: scale(0); pointer-events: none; }
 
-  /* ================= МУЗЫКАЛЬНЫЙ ПЛЕЕР (ЛОКАЛЬНЫЙ) ================= */
+  /* ================= MUSIC PLAYER (LOCAL) ================= */
   .music-widget {
     position: fixed; bottom: 20px; right: 90px;
     display: flex; align-items: center; gap: 10px;
@@ -201,7 +201,7 @@
     white-space: nowrap; margin: 0 4px;
   }
   
-  /* Подсказка для разблокировки звука */
+  /* Hint to unlock audio */
   #audioBlockedHint {
     position: fixed; bottom: 80px; right: 90px;
     background: var(--accent); color: white; padding: 10px 20px;
@@ -215,7 +215,7 @@
     100% { transform: scale(1); }
   }
 
-  /* ================= ПРАВАЯ КОЛОНКА ================= */
+  /* ================= RIGHT SIDEBAR ================= */
   .right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 72px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0; overflow: hidden; transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 60; }
   .right-sidebar:hover { width: 240px; }
   .rs-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 0 24px; margin-bottom: 16px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
@@ -228,7 +228,7 @@
   .app-item .label { margin-left: 16px; font-size: .9rem; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateX(-10px); transition: opacity .2s, transform .2s; }
   .right-sidebar:hover .app-item .label { opacity: 1; transform: translateX(0); }
 
-  /* ================= МОДАЛКИ ================= */
+  /* ================= MODALS ================= */
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
   .modal.open { display: flex; animation: fadeIn .2s ease; }
   .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 100%; max-width: 400px; box-shadow: var(--shadow); position: relative; max-height: 90vh; overflow-y: auto; }
@@ -242,17 +242,17 @@
   
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: .8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-  .field input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); outline: none; font-size: 16px; transition: .2s; /* 16px для iOS */ }
+  .field input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); outline: none; font-size: 16px; transition: .2s; /* 16px for iOS */ }
   .field input:focus { border-color: var(--accent); }
   .err { color: var(--danger); font-size: .8rem; min-height: 18px; margin-bottom: 10px; }
 
-  /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
+  /* ================= MOBILE VERSION ================= */
   .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(24, 24, 31, 0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 8px 10px 20px 10px; justify-content: space-around; z-index: 50; }
   .mobile-nav button { background: transparent; border: 0; color: var(--text-muted); padding: 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; border-radius: 8px; transition: 0.2s; }
   .mobile-nav button.active { color: var(--accent); background: rgba(124, 58, 237, 0.1); }
   svg { display: block; }
 
-  /* ================= ЭКРАН ИГР ================= */
+  /* ================= GAMES SCREEN ================= */
   #view { position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column; height: 100dvh; }
   .view-header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--border); }
   .view-content { flex:1; display:flex; overflow:hidden; }
@@ -273,27 +273,27 @@
   .lb-item .score { font-weight:700; color:var(--accent); }
 
   /* ============================================================ */
-  /* ================= МОБИЛЬНЫЕ НАСТРОЙКИ ====================== */
+  /* ================= MOBILE SETTINGS ========================== */
   /* ============================================================ */
   @media (max-width: 768px) {
-    /* Основной контент */
+    /* Main content */
     .main-content { padding: 20px 15px 100px 15px; }
     .post { padding: 16px; margin-bottom: 12px; }
     .composer { padding: 12px; }
     
-    /* Правая колонка (Меню) */
+    /* Right sidebar (Menu) */
     .right-sidebar { width: 250px; right: -250px; box-shadow: -10px 0 30px rgba(0,0,0,0.5); background: var(--card); transition: right .3s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .right-sidebar.open { right: 0; }
     .right-sidebar .rs-title { opacity: 1; }
     .right-sidebar .app-item .label { opacity: 1; transform: translateX(0); }
     
-    /* Затемнение фона при открытом меню */
+    /* Dark overlay when menu is open */
     .right-sidebar.open::after { content: ''; position: fixed; top: 0; left: -100vw; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: -1; }
     
-    /* Нижнее меню */
+    /* Bottom nav */
     .mobile-nav { display: flex !important; }
 
-    /* Чат (на весь экран) */
+    /* Chat (full screen) */
     .chat-window { 
       left: 10px; 
       right: 10px; 
@@ -305,10 +305,10 @@
     }
     .chat-window.open { transform: translateY(0); }
     
-    /* Кнопка чата */
+    /* Chat button */
     .chat-fab { bottom: 80px; left: 20px; width: 50px; height: 50px; }
 
-    /* Плеер (компактнее, поднимаем над меню) */
+    /* Player (more compact, raised above nav) */
     .music-widget { 
       bottom: 80px; 
       right: 15px; 
@@ -316,22 +316,22 @@
       gap: 8px;
       border-radius: 16px;
     }
-    .music-widget input[type=range] { display: none; } /* Скрываем громкость на телефоне, чтоб не мешала */
+    .music-widget input[type=range] { display: none; } /* Hide volume on phone so it doesn't get in the way */
     .music-widget .track-name { font-size: 0.75rem; max-width: 80px; }
     
     #audioBlockedHint { bottom: 140px; right: 15px; font-size: 0.8rem; text-align: center; padding: 8px 12px; }
 
-    /* Экран игр */
+    /* Games screen */
     .view-header { padding: 10px 15px; }
-    .view-header #url { display: none; } /* Скрываем фейковый URL на мобилке */
+    .view-header #url { display: none; } /* Hide fake URL on mobile */
     .games-hub { padding: 20px 15px; }
     .games-grid { grid-template-columns: 1fr; gap: 15px; }
     
-    /* Игровой iframe (в столбик: игра сверху, топ снизу) */
+    /* Game iframe (stacked: game on top, leaderboard below) */
     .game-frame-container { flex-direction: column; }
     .leaderboard-panel { width: 100%; height: 200px; border-left: none; border-top: 1px solid var(--border); padding: 15px; }
     
-    /* Модалки */
+    /* Modals */
     .modal-card { padding: 20px; width: 95%; }
   }
 </style>
@@ -341,40 +341,40 @@
 <main class="main-content">
   <div class="wall-container">
     <div class="composer" id="composer">
-      <textarea id="postText" maxlength="1000" placeholder="Поделитесь чем-нибудь..."></textarea>
+      <textarea id="postText" maxlength="1000" placeholder="Share something..."></textarea>
       <div class="composer-footer">
         <span style="font-size: .75rem; color: var(--text-muted);" id="postHint">0 / 1000</span>
-        <button class="btn primary" id="postBtn" type="button">Опубликовать</button>
+        <button class="btn primary" id="postBtn" type="button">Publish</button>
       </div>
     </div>
     <div id="posts"></div>
   </div>
 </main>
 
-<!-- ЧАТ -->
+<!-- CHAT -->
 <div class="chat-window" id="chatWindow">
   <div class="sb-header">
     <div class="sb-title">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      Чат
+      Chat
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <span id="chatCount" style="font-size: .75rem; color: var(--text-muted);">0</span>
-      <button class="icon-btn" onclick="toggleChat()" title="Закрыть">
+      <button class="icon-btn" onclick="toggleChat()" title="Close">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
   </div>
   
   <div class="chat-tabs">
-    <button class="chat-tab active" data-tab="general" onclick="switchChatTab('general')">Общий</button>
-    <button class="chat-tab baskevichi-tab" id="baskevichiTab" data-tab="baskevichi" onclick="switchChatTab('baskevichi')" style="display:none;">Баскевичи</button>
+    <button class="chat-tab active" data-tab="general" onclick="switchChatTab('general')">General</button>
+    <button class="chat-tab baskevichi-tab" id="baskevichiTab" data-tab="baskevichi" onclick="switchChatTab('baskevichi')" style="display:none;">Baskevichi</button>
   </div>
 
   <div class="chat-msgs" id="chatMsgs"></div>
   
   <form class="chat-input-area" id="chatForm">
-    <input id="chatInput" maxlength="300" placeholder="Написать сообщение..." autocomplete="off">
+    <input id="chatInput" maxlength="300" placeholder="Write a message..." autocomplete="off">
     <button type="submit">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
     </button>
@@ -383,35 +383,35 @@
   <div class="user-panel" id="userPanel"></div>
 </div>
 
-<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Открыть чат">
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="Open chat">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </button>
 
-<!-- МУЗЫКАЛЬНЫЙ ПЛЕЕР -->
+<!-- MUSIC PLAYER -->
 <audio id="musicPlayer" preload="none" loop>
   <source src="https://stream.zeno.fm/0r0xa792kwzuv" type="audio/mpeg">
 </audio>
 <div class="music-widget">
-  <button id="playPauseBtn" title="Играть/Пауза">
+  <button id="playPauseBtn" title="Play/Pause">
     <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
     <svg id="pauseIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
   </button>
   <span class="track-name">Lo-Fi Radio</span>
   <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.5">
-  <button id="muteBtn" title="Без звука">
+  <button id="muteBtn" title="Mute">
     <svg id="volumeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
     <svg id="muteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
   </button>
 </div>
-<div id="audioBlockedHint" onclick="forceAudioPlay()">🔊 Нажмите, чтобы включить музыку</div>
+<div id="audioBlockedHint" onclick="forceAudioPlay()">🔊 Tap to enable music</div>
 
-<!-- ПРАВАЯ КОЛОНКА -->
+<!-- RIGHT SIDEBAR -->
 <aside class="right-sidebar" id="rightSidebar">
-  <div class="rs-title">Приложения</div>
+  <div class="rs-title">Apps</div>
   
   <button class="app-item" onclick="location.hash=''; toggleRightMenu()" id="navWall">
     <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
-    <div class="label">Стена</div>
+    <div class="label">Wall</div>
   </button>
 
   <button class="app-item" onclick="location.hash='#/games'; toggleRightMenu()" id="navGames">
@@ -421,29 +421,29 @@
         <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path>
       </svg>
     </div>
-    <div class="label">Мини-игры</div>
+    <div class="label">Mini-games</div>
   </button>
   
   <div style="flex:1"></div>
   
   <button class="app-item" onclick="openSettings(); toggleRightMenu()" id="navSettings">
     <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
-    <div class="label">Настройки</div>
+    <div class="label">Settings</div>
   </button>
 </aside>
 
 <div class="mobile-nav">
   <button onclick="toggleRightMenu()">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    Меню
+    Menu
   </button>
   <button onclick="location.hash=''">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-    Стена
+    Wall
   </button>
   <button onclick="location.hash='#/games'">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 12h4m-2-2v4m7-1h.01M18 10h.01"></path><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path></svg>
-    Игры
+    Games
   </button>
 </div>
 
@@ -451,35 +451,35 @@
   <div class="view-header">
     <button class="btn ghost" id="back" style="padding:8px 16px;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-      Назад
+      Back
     </button>
     <div style="flex:1;background:var(--input-bg);padding:8px 16px;border-radius:8px;font-size:.85rem;color:var(--text-muted);font-family:monospace;" id="url">portal.local</div>
   </div>
   <div class="view-content" id="viewContent"></div>
 </div>
 
-<!-- МОДАЛКИ -->
+<!-- MODALS -->
 <div class="modal" id="authModal">
   <div class="modal-card">
     <button class="modal-close" id="authClose">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
-    <h2 id="authTitle">Вход</h2>
+    <h2 id="authTitle">Log in</h2>
     <div class="tabs" id="authTabs">
-      <button data-tab="login" class="active" type="button">Вход</button>
-      <button data-tab="register" type="button">Регистрация</button>
+      <button data-tab="login" class="active" type="button">Log in</button>
+      <button data-tab="register" type="button">Register</button>
     </div>
     <form id="authForm">
       <div class="field">
-        <label>Имя пользователя</label>
-        <input id="authUser" maxlength="16" placeholder="Ваш ник" autocomplete="off">
+        <label>Username</label>
+        <input id="authUser" maxlength="16" placeholder="Your nickname" autocomplete="off">
       </div>
       <div class="field">
-        <label>Пароль</label>
+        <label>Password</label>
         <input id="authPass" type="password" maxlength="40" placeholder="••••••" autocomplete="off">
       </div>
       <div class="err" id="authErr"></div>
-      <button type="submit" class="btn primary wide" id="authSubmit" style="padding:12px;">Войти</button>
+      <button type="submit" class="btn primary wide" id="authSubmit" style="padding:12px;">Log in</button>
     </form>
   </div>
 </div>
@@ -489,36 +489,36 @@
     <button class="modal-close" onclick="document.getElementById('settingsModal').classList.remove('open')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
-    <h2>Настройки</h2>
+    <h2>Settings</h2>
     
     <div class="field">
-      <label>Тема оформления</label>
+      <label>Theme</label>
       <div style="display:flex;gap:10px;">
-        <button class="btn ghost wide" onclick="setTheme('dark')" id="themeDarkBtn">Тёмная</button>
-        <button class="btn ghost wide" onclick="setTheme('light')" id="themeLightBtn">Светлая</button>
+        <button class="btn ghost wide" onclick="setTheme('dark')" id="themeDarkBtn">Dark</button>
+        <button class="btn ghost wide" onclick="setTheme('light')" id="themeLightBtn">Light</button>
       </div>
     </div>
     
     <div class="field" style="margin-top:20px;">
-      <label>Ссылка на аватарку (URL)</label>
+      <label>Avatar URL</label>
       <input type="url" id="avatarInput" placeholder="https://example.com/avatar.jpg">
-      <p style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">Оставьте пустым для автогенерации.</p>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">Leave empty to auto-generate.</p>
     </div>
     
-    <button class="btn primary wide" id="saveSettingsBtn" style="margin-top:10px;">Сохранить</button>
+    <button class="btn primary wide" id="saveSettingsBtn" style="margin-top:10px;">Save</button>
     
     <div id="adminPanel" style="display:none;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
-      <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">👑 Администраторы</label>
+      <label style="display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:8px;">👑 Administrators</label>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input type="text" id="promoteInput" placeholder="Ник пользователя" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);outline:none;font-size:16px;">
-        <button class="btn primary" id="promoteBtn" type="button" style="padding:8px 12px;">Дать права</button>
+        <input type="text" id="promoteInput" placeholder="Username" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);outline:none;font-size:16px;">
+        <button class="btn primary" id="promoteBtn" type="button" style="padding:8px 12px;">Grant rights</button>
       </div>
       <div style="font-size:.75rem;color:var(--text-muted);word-break:break-all;margin-bottom:20px;" id="adminList"></div>
 
-      <label style="display:block;font-size:.8rem;font-weight:600;color:var(--baskevichi);margin-bottom:8px;">🔴 Баскевичи</label>
+      <label style="display:block;font-size:.8rem;font-weight:600;color:var(--baskevichi);margin-bottom:8px;">🔴 Baskevichi</label>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input type="text" id="baskevichiInput" placeholder="Ник пользователя" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);outline:none;font-size:16px;">
-        <button class="btn danger" id="giveBaskevichiBtn" type="button" style="padding:8px 12px;">Дать роль</button>
+        <input type="text" id="baskevichiInput" placeholder="Username" style="flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);outline:none;font-size:16px;">
+        <button class="btn danger" id="giveBaskevichiBtn" type="button" style="padding:8px 12px;">Assign role</button>
       </div>
       <div style="font-size:.75rem;color:var(--text-muted);word-break:break-all;" id="baskevichiList"></div>
     </div>
@@ -527,11 +527,11 @@
 
 <div class="modal" id="deleteModal">
   <div class="modal-card" style="max-width:300px;text-align:center;">
-    <h2 style="margin-bottom:10px;">Удалить пост?</h2>
-    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:24px;">Это действие нельзя отменить.</p>
+    <h2 style="margin-bottom:10px;">Delete post?</h2>
+    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:24px;">This action cannot be undone.</p>
     <div style="display:flex;gap:10px;">
-      <button class="btn ghost wide" onclick="document.getElementById('deleteModal').classList.remove('open')">Отмена</button>
-      <button class="btn wide" id="confirmDeleteBtn" style="background:var(--danger);color:#fff;">Удалить</button>
+      <button class="btn ghost wide" onclick="document.getElementById('deleteModal').classList.remove('open')">Cancel</button>
+      <button class="btn wide" id="confirmDeleteBtn" style="background:var(--danger);color:#fff;">Delete</button>
     </div>
   </div>
 </div>
@@ -556,7 +556,7 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
 /* ============================================================
-   УТИЛИТЫ И ТЕМА
+   UTILITIES AND THEME
    ============================================================ */
 const $  = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -576,16 +576,16 @@ function getAvatar(name, customUrl) {
 }
 function timeAgo(ts){
   const d = Date.now() - ts;
-  if (d < 60000) return 'сейчас';
-  if (d < 3600000) return Math.floor(d/60000) + ' мин';
-  if (d < 86400000) return Math.floor(d/3600000) + ' ч';
-  if (d < 604800000) return Math.floor(d/86400000) + ' дн';
-  return new Date(ts).toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
+  if (d < 60000) return 'now';
+  if (d < 3600000) return Math.floor(d/60000) + ' min';
+  if (d < 86400000) return Math.floor(d/3600000) + ' h';
+  if (d < 604800000) return Math.floor(d/86400000) + ' d';
+  return new Date(ts).toLocaleDateString('en-US', {day:'numeric', month:'short'});
 }
 function hashPass(p){ let h=5381; for(let i=0;i<p.length;i++) h=((h<<5)+h+p.charCodeAt(i))|0; return 'h'+(h>>>0).toString(36); }
 
 /* ============================================================
-   АККАУНТЫ И РОЛИ
+   ACCOUNTS AND ROLES
    ============================================================ */
 function getCurrent(){ return localStorage.getItem('portal_current') || null; }
 function currentUser(){
@@ -623,8 +623,8 @@ function updateRoleUI() {
   $('#adminPanel').style.display = isAdmin ? 'block' : 'none';
   
   if(isAdmin) {
-    $('#adminList').textContent = 'Админы: ' + (Object.keys(adminsData).join(', ') || 'нет');
-    $('#baskevichiList').textContent = 'Баскевичи: ' + (Object.keys(baskevichiData).filter(k => baskevichiData[k].baskevichi).join(', ') || 'нет');
+    $('#adminList').textContent = 'Admins: ' + (Object.keys(adminsData).join(', ') || 'none');
+    $('#baskevichiList').textContent = 'Baskevichi: ' + (Object.keys(baskevichiData).filter(k => baskevichiData[k].baskevichi).join(', ') || 'none');
   }
 
   const bTab = $('#baskevichiTab');
@@ -642,18 +642,18 @@ function updateRoleUI() {
 function register(name, pass) {
   return new Promise((resolve) => {
     name = name.trim();
-    if (!/^[A-Za-zА-Яа-яЁё0-9_]{3,16}$/.test(name)) return resolve('Имя: 3–16 символов (буквы, цифры, _)');
-    if (pass.length < 4) return resolve('Пароль должен быть не короче 4 символов');
+    if (!/^[A-Za-zА-Яа-яЁё0-9_]{3,16}$/.test(name)) return resolve('Name: 3–16 characters (letters, numbers, _)');
+    if (pass.length < 4) return resolve('Password must be at least 4 characters');
     
     db.ref('users/' + name).once('value').then(snap => {
-      if (snap.exists()) return resolve('Это имя уже занято');
+      if (snap.exists()) return resolve('This name is already taken');
       const userData = { pass: hashPass(pass), joined: Date.now(), avatar: '' };
       db.ref('users/' + name).set(userData).then(() => {
         localStorage.setItem('portal_current', name);
         localStorage.setItem('portal_joined', userData.joined);
         localStorage.setItem('portal_avatar', '');
         updateCurrentUser();
-        pushSystem(name + ' присоединился к чату 🎉');
+        pushSystem(name + ' joined the chat 🎉');
         resolve(null);
       });
     });
@@ -664,9 +664,9 @@ function login(name, pass) {
   return new Promise((resolve) => {
     name = name.trim();
     db.ref('users/' + name).once('value').then(snap => {
-      if (!snap.exists()) return resolve('Пользователь не найден');
+      if (!snap.exists()) return resolve('User not found');
       const user = snap.val();
-      if (user.pass !== hashPass(pass)) return resolve('Неверный пароль');
+      if (user.pass !== hashPass(pass)) return resolve('Incorrect password');
       
       localStorage.setItem('portal_current', name);
       localStorage.setItem('portal_joined', user.joined);
@@ -686,7 +686,7 @@ function logout(){
 }
 
 /* ============================================================
-   ЧАТ
+   CHAT
    ============================================================ */
 let chatData = [];
 let baskevichiChatData = [];
@@ -704,7 +704,7 @@ db.ref('chat_baskevichi').limitToLast(100).on('value', (snapshot) => {
 });
 
 db.ref('users').on('value', (snapshot) => {
-  $('#chatCount').textContent = snapshot.numChildren() + ' уч.';
+  $('#chatCount').textContent = snapshot.numChildren() + ' users';
 });
 
 function switchChatTab(tab) {
@@ -716,7 +716,7 @@ function switchChatTab(tab) {
 
 function pushSystem(text, isBask = false){ 
   const node = isBask ? 'chat_baskevichi' : 'chat';
-  db.ref(node).push({ user: 'Портал', text, ts: Date.now(), system: true }); 
+  db.ref(node).push({ user: 'Portal', text, ts: Date.now(), system: true }); 
 }
 
 function sendMessage(text){
@@ -735,7 +735,7 @@ function renderChat(){
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
   
   if (!activeData.length) { 
-    box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:.85rem;padding:20px;">Пока тихо...</div>`; 
+    box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:.85rem;padding:20px;">Quiet for now...</div>`; 
     return; 
   }
   
@@ -761,14 +761,14 @@ function renderUserBlock(){
   const u = currentUser();
   const el = $('#userPanel');
   if (!u) {
-    el.innerHTML = `<button class="btn primary wide" onclick="openAuth('login')">Войти</button>`;
-    $('#chatInput').placeholder = 'Войдите, чтобы писать...';
+    el.innerHTML = `<button class="btn primary wide" onclick="openAuth('login')">Log in</button>`;
+    $('#chatInput').placeholder = 'Log in to write...';
   } else {
-    let roleText = 'Участник';
+    let roleText = 'Member';
     let roleColor = 'var(--text-muted)';
-    if (isAdmin && isBaskevichi) { roleText = 'Администратор • Баскевич'; roleColor = 'var(--baskevichi)'; }
-    else if (isAdmin) { roleText = 'Администратор'; roleColor = 'var(--accent)'; }
-    else if (isBaskevichi) { roleText = 'Баскевич'; roleColor = 'var(--baskevichi)'; }
+    if (isAdmin && isBaskevichi) { roleText = 'Administrator • Baskevich'; roleColor = 'var(--baskevichi)'; }
+    else if (isAdmin) { roleText = 'Administrator'; roleColor = 'var(--accent)'; }
+    else if (isBaskevichi) { roleText = 'Baskevich'; roleColor = 'var(--baskevichi)'; }
 
     el.innerHTML = `
       <img src="${getAvatar(u.name, u.avatar)}" class="av" alt="">
@@ -777,12 +777,12 @@ function renderUserBlock(){
         <div class="role" style="color:${roleColor}; font-weight:600;">${roleText}</div>
       </div>
       <div class="actions">
-        <button class="icon-btn" onclick="logout()" title="Выйти">
+        <button class="icon-btn" onclick="logout()" title="Log out">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
         </button>
       </div>
     `;
-    $('#chatInput').placeholder = currentChatTab === 'baskevichi' ? 'Написать Баскевичам...' : 'Сообщение...';
+    $('#chatInput').placeholder = currentChatTab === 'baskevichi' ? 'Write to the Baskevichi...' : 'Message...';
   }
 }
 
@@ -792,7 +792,7 @@ function toggleChat() {
   win.classList.toggle('open');
   if (win.classList.contains('open')) {
     fab.classList.add('hidden');
-    // Небольшая задержка для мобильных, чтобы клавиатура не перекрывала ввод
+    // Slight delay for mobile so the keyboard doesn't cover the input
     setTimeout(() => { $('#chatInput').focus(); }, 100);
     const box = $('#chatMsgs');
     setTimeout(() => { box.scrollTop = box.scrollHeight; }, 300);
@@ -802,7 +802,7 @@ function toggleChat() {
 }
 
 /* ============================================================
-   СТЕНА
+   WALL
    ============================================================ */
 let postsData = [];
 let postToDelete = null;
@@ -852,7 +852,7 @@ function addComment(postId, text){
 function renderPosts(){
   const cur = currentUser();
   const box = $('#posts');
-  if (!postsData.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Пока нет постов</div>'; return; }
+  if (!postsData.length) { box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">No posts yet</div>'; return; }
   const sortedPosts = postsData.slice().sort((a, b) => b.ts - a.ts);
 
   box.innerHTML = sortedPosts.map(p => {
@@ -886,7 +886,7 @@ function renderPosts(){
       <div class="comments-box" id="comments-${p.id}">
         ${comments}
         <form class="cform" data-cid="${p.id}">
-          <input maxlength="300" placeholder="Ответить..." autocomplete="off">
+          <input maxlength="300" placeholder="Reply..." autocomplete="off">
           <button type="submit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
         </form>
       </div>
@@ -895,7 +895,7 @@ function renderPosts(){
 }
 
 /* ============================================================
-   МОДАЛКИ И СОБЫТИЯ
+   MODALS AND EVENTS
    ============================================================ */
 let authMode = 'login';
 function openAuth(mode = 'login'){
@@ -905,8 +905,8 @@ function openAuth(mode = 'login'){
 function closeAuth(){ $('#authModal').classList.remove('open'); }
 function updateAuthUI(){
   document.querySelectorAll('#authTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === authMode));
-  $('#authTitle').textContent = authMode === 'login' ? 'Вход' : 'Регистрация';
-  $('#authSubmit').textContent = authMode === 'login' ? 'Войти' : 'Создать аккаунт';
+  $('#authTitle').textContent = authMode === 'login' ? 'Log in' : 'Register';
+  $('#authSubmit').textContent = authMode === 'login' ? 'Log in' : 'Create account';
   $('#authErr').textContent = '';
 }
 function openSettings() {
@@ -929,7 +929,7 @@ $('#authForm').addEventListener('submit', async e => {
   const errEl = $('#authErr');
   
   btn.disabled = true;
-  btn.textContent = 'Загрузка...';
+  btn.textContent = 'Loading...';
   errEl.textContent = '';
 
   const err = authMode === 'login' ? await login(name, pass) : await register(name, pass);
@@ -946,7 +946,7 @@ $('#authForm').addEventListener('submit', async e => {
 
 $('#saveSettingsBtn').addEventListener('click', () => {
   const u = currentUser();
-  if(!u) { alert('Сначала войдите в аккаунт!'); return; }
+  if(!u) { alert('Please log in first!'); return; }
   const newAvatar = $('#avatarInput').value.trim();
   db.ref('users/' + u.name).update({ avatar: newAvatar }).then(() => {
     localStorage.setItem('portal_avatar', newAvatar);
@@ -961,10 +961,10 @@ $('#promoteBtn').addEventListener('click', () => {
   const targetName = $('#promoteInput').value.trim();
   if (targetName) {
     db.ref('users/' + targetName).once('value').then(snap => {
-      if (!snap.exists()) return alert('Пользователь не найден');
+      if (!snap.exists()) return alert('User not found');
       db.ref('admins/' + targetName).set(true).then(() => {
         $('#promoteInput').value = '';
-        alert(targetName + ' теперь администратор!');
+        alert(targetName + ' is now an administrator!');
       });
     });
   }
@@ -974,10 +974,10 @@ $('#giveBaskevichiBtn').addEventListener('click', () => {
   const targetName = $('#baskevichiInput').value.trim();
   if (targetName) {
     db.ref('users/' + targetName).once('value').then(snap => {
-      if (!snap.exists()) return alert('Пользователь не найден');
+      if (!snap.exists()) return alert('User not found');
       db.ref('roles/' + targetName).update({ baskevichi: true }).then(() => {
         $('#baskevichiInput').value = '';
-        alert(targetName + ' теперь Баскевич! 🔴');
+        alert(targetName + ' is now Baskevich! 🔴');
       });
     });
   }
@@ -1027,7 +1027,7 @@ $('#posts').addEventListener('submit', e => {
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
 /* ============================================================
-   МУЗЫКАЛЬНЫЙ ПЛЕЕР (ПОЛНОСТЬЮ ЛОКАЛЬНЫЙ)
+   MUSIC PLAYER (FULLY LOCAL)
    ============================================================ */
 const musicPlayer = document.getElementById('musicPlayer');
 const playPauseBtn = document.getElementById('playPauseBtn');
@@ -1039,7 +1039,7 @@ const volumeIcon = document.getElementById('volumeIcon');
 const muteIcon = document.getElementById('muteIcon');
 const audioBlockedHint = document.getElementById('audioBlockedHint');
 
-// Загружаем сохраненные настройки из localStorage
+// Load saved settings from localStorage
 const savedVol = localStorage.getItem('lofi_vol');
 const savedMute = localStorage.getItem('lofi_mute');
 const savedPlay = localStorage.getItem('lofi_play');
@@ -1057,20 +1057,20 @@ if (savedMute === 'true') {
   muteIcon.style.display = 'block';
 }
 
-// Попытка автозапуска при загрузке (если пользователь ранее включал)
+// Attempt autoplay on load (if the user previously enabled it)
 if (savedPlay === 'true') {
   musicPlayer.play().then(() => {
     playIcon.style.display = 'none';
     pauseIcon.style.display = 'block';
   }).catch(() => {
-    // Браузер заблокировал - показываем иконку Play и плашку
+    // Browser blocked it - show Play icon and hint
     playIcon.style.display = 'block';
     pauseIcon.style.display = 'none';
     audioBlockedHint.style.display = 'block';
   });
 }
 
-// Управление Play/Pause
+// Play/Pause toggle
 playPauseBtn.addEventListener('click', () => {
   if (musicPlayer.paused) {
     musicPlayer.play().then(() => {
@@ -1089,7 +1089,7 @@ playPauseBtn.addEventListener('click', () => {
   }
 });
 
-// Управление громкостью
+// Volume control
 volumeSlider.addEventListener('input', (e) => {
   musicPlayer.volume = e.target.value;
   localStorage.setItem('lofi_vol', e.target.value);
@@ -1101,7 +1101,7 @@ volumeSlider.addEventListener('input', (e) => {
   }
 });
 
-// Управление Mute
+// Mute control
 muteBtn.addEventListener('click', () => {
   musicPlayer.muted = !musicPlayer.muted;
   localStorage.setItem('lofi_mute', musicPlayer.muted);
@@ -1114,7 +1114,7 @@ muteBtn.addEventListener('click', () => {
   }
 });
 
-// Функция для разблокировки звука по клику (если браузер заблокировал)
+// Unlock audio on click if the browser blocked it
 function forceAudioPlay() {
   if (musicPlayer.paused) {
     musicPlayer.play().then(() => {
@@ -1127,12 +1127,12 @@ function forceAudioPlay() {
 }
 
 /* ============================================================
-   ИГРЫ И МАРШРУТИЗАЦИЯ
+   GAMES AND ROUTING
    ============================================================ */
 const GAMES = {
   '2048': {
     title: '2048', 
-    desc: 'Соединяйте одинаковые числа, чтобы получить плитку 2048! Плавная анимация и неоновый дизайн.', 
+    desc: 'Merge matching numbers to reach the 2048 tile! Smooth animation and neon design.', 
     html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
       *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
       body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden;background-image:radial-gradient(circle at 50% 0%, rgba(124,58,237,.15), transparent 60%)}
@@ -1162,9 +1162,9 @@ const GAMES = {
       .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 4px 15px rgba(124,58,237,0.4)}
       .btn:hover{background:#6d28d9;transform:translateY(-2px)}
     </style></head><body>
-      <div class="header"><h1 style="color:#7c3aed">2048</h1><div class="score-box"><span>Очки</span><b id="score">0</b></div></div>
+      <div class="header"><h1 style="color:#7c3aed">2048</h1><div class="score-box"><span>Score</span><b id="score">0</b></div></div>
       <div class="grid" id="grid"></div>
-      <div class="overlay" id="overlay"><h1 id="ovTitle">Игра окончена</h1><p id="ovDesc">Ваш результат: 0</p><button class="btn" onclick="init()">Заново</button></div>
+      <div class="overlay" id="overlay"><h1 id="ovTitle">Game over</h1><p id="ovDesc">Your score: 0</p><button class="btn" onclick="init()">Play again</button></div>
       <script>
         let board, score, gameOver, won;
         const gridEl = document.getElementById('grid');
@@ -1237,8 +1237,8 @@ const GAMES = {
             addRandom(); render();
             if(checkGameOver()){ 
               gameOver = true; overlay.style.display='flex'; 
-              document.getElementById('ovTitle').textContent='Игра окончена'; 
-              document.getElementById('ovDesc').textContent='Ваш результат: '+score; 
+              document.getElementById('ovTitle').textContent='Game over'; 
+              document.getElementById('ovDesc').textContent='Your score: '+score; 
               window.parent.postMessage({type:'GAME_OVER', game:'2048', score:score},'*'); 
             }
             else if(won){ 
@@ -1280,8 +1280,8 @@ const GAMES = {
     </body></html>`
   },
   'memory': {
-    title: 'Найди пару',
-    desc: 'Логическая игра на память. Переворачивайте карточки и находите одинаковые пары за минимальное время!',
+    title: 'Find a Pair',
+    desc: 'A memory puzzle game. Flip cards and find matching pairs in as few moves as possible!',
     html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
       *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
       body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden;background-image:radial-gradient(circle at 50% 0%, rgba(124,58,237,.15), transparent 60%)}
@@ -1303,9 +1303,9 @@ const GAMES = {
       .btn{background:#7c3aed;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 4px 15px rgba(124,58,237,0.4)}
       .btn:hover{background:#6d28d9;transform:translateY(-2px)}
     </style></head><body>
-      <div class="header"><h1 style="color:#7c3aed">Найди пару</h1><div class="score-box"><span>Ходы</span><b id="moves">0</b></div></div>
+      <div class="header"><h1 style="color:#7c3aed">Find a Pair</h1><div class="score-box"><span>Moves</span><b id="moves">0</b></div></div>
       <div class="grid" id="grid"></div>
-      <div class="overlay" id="overlay"><h1>Победа!</h1><p id="ovDesc">Вы справились за 0 ходов</p><button class="btn" onclick="init()">Ещё раз</button></div>
+      <div class="overlay" id="overlay"><h1>Victory!</h1><p id="ovDesc">You did it in 0 moves</p><button class="btn" onclick="init()">Play again</button></div>
       <script>
         const icons = ['🚀','👾','🎮','🎲','⚡','🌟','🔥','💎'];
         let deck = [], flipped = [], matched = 0, moves = 0, lock = false;
@@ -1354,7 +1354,7 @@ const GAMES = {
         
         function win(){
           document.getElementById('overlay').style.display = 'flex';
-          document.getElementById('ovDesc').textContent = 'Вы справились за ' + moves + ' ходов';
+          document.getElementById('ovDesc').textContent = 'You did it in ' + moves + ' moves';
           const score = Math.max(0, 1000 - moves * 10);
           window.parent.postMessage({type:'GAME_OVER', game:'memory', score:score},'*');
         }
@@ -1364,8 +1364,8 @@ const GAMES = {
     </body></html>`
   },
   'snake': {
-    title: 'Змейка',
-    desc: 'Классическая аркада. Управляйте змейкой, собирайте еду и не врезайтесь в стены или себя!',
+    title: 'Snake',
+    desc: 'Classic arcade. Control the snake, collect food, and avoid hitting walls or yourself!',
     html: `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
       *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
       body{background:#0f0f13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden;background-image:radial-gradient(circle at 50% 0%, rgba(124,58,237,.15), transparent 60%)}
@@ -1384,9 +1384,9 @@ const GAMES = {
       .d-btn{background:#18181f;border:1px solid #2a2a35;border-radius:8px;color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:0.1s}
       .d-btn:active{background:#7c3aed;transform:scale(0.95)}
     </style></head><body>
-      <div class="header"><h1 style="color:#7c3aed">Змейка</h1><div class="score-box"><span>Счёт</span><b id="score">0</b></div></div>
+      <div class="header"><h1 style="color:#7c3aed">Snake</h1><div class="score-box"><span>Score</span><b id="score">0</b></div></div>
       <canvas id="game" width="400" height="400"></canvas>
-      <div class="overlay" id="overlay"><h1>Игра окончена</h1><p id="ovDesc">Ваш счёт: 0</p><button class="btn" onclick="init()">Заново</button></div>
+      <div class="overlay" id="overlay"><h1>Game over</h1><p id="ovDesc">Your score: 0</p><button class="btn" onclick="init()">Play again</button></div>
       
       <div class="controls">
         <div class="d-pad">
@@ -1516,7 +1516,7 @@ const GAMES = {
           gameOver = true;
           cancelAnimationFrame(gameLoop);
           document.getElementById('overlay').style.display = 'flex';
-          document.getElementById('ovDesc').textContent = 'Ваш счёт: ' + score;
+          document.getElementById('ovDesc').textContent = 'Your score: ' + score;
           window.parent.postMessage({type:'GAME_OVER', game:'snake', score:score},'*');
         }
         
@@ -1547,14 +1547,14 @@ function render(){
     currentGameKey = null;
     viewContent.innerHTML = `
       <div class="games-hub">
-        <h1 style="font-size:2rem;text-align:center;">Игровой хаб</h1>
-        <p style="color:var(--text-muted);margin-top:8px;">Выберите игру и побейте рекорд!</p>
+        <h1 style="font-size:2rem;text-align:center;">Game Hub</h1>
+        <p style="color:var(--text-muted);margin-top:8px;">Pick a game and beat the high score!</p>
         <div class="games-grid">
           ${Object.keys(GAMES).map(key => `
             <div class="game-card" onclick="location.hash='#/games/${key}'">
               <h3>${GAMES[key].title}</h3>
               <p>${GAMES[key].desc}</p>
-              <div class="play-btn">Играть</div>
+              <div class="play-btn">Play</div>
             </div>
           `).join('')}
         </div>
@@ -1575,8 +1575,8 @@ function render(){
           <div class="game-frame-container">
             <iframe id="gameIframe"></iframe>
             <div class="leaderboard-panel">
-              <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M8 21h8m-4-4v4m-7-4h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"></path></svg> Топ 10</h3>
-              <div class="lb-list" id="lbList"><div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Загрузка...</div></div>
+              <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M8 21h8m-4-4v4m-7-4h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"></path></svg> Top 10</h3>
+              <div class="lb-list" id="lbList"><div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Loading...</div></div>
             </div>
           </div>
         `;
@@ -1602,7 +1602,7 @@ function loadLeaderboard(gameKey) {
     data.sort((a, b) => b.score - a.score);
     
     if (!data.length) {
-      listEl.innerHTML = '<div style="color:var(--text-muted);font-size:.85rem;text-align:center;">Пока нет рекордов. Станьте первым!</div>';
+      listEl.innerHTML = '<div style="color:var(--text-muted);font-size:.85rem;text-align:center;">No records yet. Be the first!</div>';
       return;
     }
     
@@ -1619,7 +1619,7 @@ window.addEventListener('message', e => {
   if (e.data && e.data.type === 'GAME_OVER') {
     const u = currentUser();
     
-    // Функция для показа уведомления в портале
+    // Notification toast inside the portal
     function showToast(text, isError = false) {
       const toast = document.createElement('div');
       toast.textContent = text;
@@ -1645,20 +1645,20 @@ window.addEventListener('message', e => {
     }
 
     if (u) {
-      // Сохраняем рекорд
+      // Save the high score
       db.ref('leaderboard/' + e.data.game).push({
         user: u.name,
         score: e.data.score,
         ts: Date.now()
       }).then(() => {
-        showToast(`Рекорд сохранён: ${e.data.score} очков! 🏆`);
+        showToast(`Score saved: ${e.data.score} points! 🏆`);
       }).catch(err => {
-        console.error("Ошибка сохранения рекорда:", err);
-        showToast("Ошибка БД. Проверьте правила Firebase.", true);
+        console.error("Score save error:", err);
+        showToast("Database error. Check Firebase rules.", true);
       });
     } else {
-      // Если не авторизован
-      showToast("Войдите в аккаунт, чтобы сохранить рекорд!", true);
+      // Not logged in
+      showToast("Log in to save your score!", true);
     }
   }
 });
@@ -1671,7 +1671,7 @@ document.getElementById('back').onclick = () => {
 window.addEventListener('hashchange', render);
 
 db.ref('chat').once('value').then(snap => {
-  if (!snap.exists()) pushSystem('Добро пожаловать в Портал! 👋');
+  if (!snap.exists()) pushSystem('Welcome to the Portal! 👋');
 });
 
 updateCurrentUser();
