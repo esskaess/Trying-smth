@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Added maximum-scale=1 and user-scalable=no so the phone doesn't zoom on taps -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Portal</title>
 <style>
-  /* ================= THEMES AND VARIABLES ================= */
   :root {
     --bg: #0f0f13;
     --bg-gradient: radial-gradient(circle at 50% 0%, rgba(124,58,237,.15), transparent 60%);
@@ -48,7 +46,7 @@
     min-height: 100vh;
     overflow: hidden;
     transition: background-color .3s, color .3s;
-    -webkit-tap-highlight-color: transparent; /* Removes the blue outline on tap on phones */
+    -webkit-tap-highlight-color: transparent;
   }
   button, input, textarea { font-family: inherit; }
   
@@ -62,7 +60,6 @@
   .btn.ghost:hover { background: var(--card-hover); }
   .btn.wide { width: 100%; padding: 10px; }
 
-  /* ================= MAIN CONTENT ================= */
   .main-content { height: 100vh; height: 100dvh; overflow-y: auto; padding: 40px 20px 100px 20px; display: flex; flex-direction: column; align-items: center; }
   .main-content::-webkit-scrollbar { width: 6px; }
   .main-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
@@ -98,14 +95,12 @@
   .cform input { flex: 1; background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; font-size: .85rem; }
   .cform button { width: 32px; border-radius: 8px; border: 0; background: var(--border); color: var(--text); cursor: pointer; }
 
-  /* ================= CHAT ================= */
   .chat-window { position: fixed; bottom: 85px; left: 20px; width: 360px; height: 550px; max-height: calc(100vh - 120px); background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; z-index: 90; opacity: 0; transform: translateY(20px) scale(0.95); pointer-events: none; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
   .chat-window.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
   
   .sb-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--card); }
   .sb-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
   
-  /* Chat tabs */
   .chat-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--input-bg); }
   .chat-tab { flex: 1; padding: 10px; background: transparent; border: 0; color: var(--text-muted); font-weight: 600; font-size: .85rem; cursor: pointer; transition: .2s; border-bottom: 2px solid transparent; }
   .chat-tab:hover { color: var(--text); }
@@ -131,7 +126,6 @@
   .msg.system { justify-content: center; padding: 8px; text-align: center; }
   .msg.system .txt { color: var(--text-muted); font-size: .8rem; font-style: italic; }
   
-  /* CHAT INPUT AREA */
   .chat-input-area { 
     padding: 12px; 
     border-top: 1px solid var(--border); 
@@ -180,7 +174,6 @@
   .chat-fab:hover { transform: scale(1.05); background: var(--accent-hover); }
   .chat-fab.hidden { transform: scale(0); pointer-events: none; }
 
-  /* ================= MUSIC PLAYER (LOCAL) ================= */
   .music-widget {
     position: fixed; bottom: 20px; right: 90px;
     display: flex; align-items: center; gap: 10px;
@@ -201,7 +194,6 @@
     white-space: nowrap; margin: 0 4px;
   }
   
-  /* Hint to unlock audio */
   #audioBlockedHint {
     position: fixed; bottom: 80px; right: 90px;
     background: var(--accent); color: white; padding: 10px 20px;
@@ -215,7 +207,6 @@
     100% { transform: scale(1); }
   }
 
-  /* ================= RIGHT SIDEBAR ================= */
   .right-sidebar { position: fixed; right: 0; top: 0; bottom: 0; width: 72px; background: var(--card); border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0; overflow: hidden; transition: width .3s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 60; }
   .right-sidebar:hover { width: 240px; }
   .rs-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 0 24px; margin-bottom: 16px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
@@ -228,7 +219,6 @@
   .app-item .label { margin-left: 16px; font-size: .9rem; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateX(-10px); transition: opacity .2s, transform .2s; }
   .right-sidebar:hover .app-item .label { opacity: 1; transform: translateX(0); }
 
-  /* ================= MODALS ================= */
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
   .modal.open { display: flex; animation: fadeIn .2s ease; }
   .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 100%; max-width: 400px; box-shadow: var(--shadow); position: relative; max-height: 90vh; overflow-y: auto; }
@@ -242,17 +232,15 @@
   
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: .8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-  .field input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); outline: none; font-size: 16px; transition: .2s; /* 16px for iOS */ }
+  .field input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); outline: none; font-size: 16px; transition: .2s; }
   .field input:focus { border-color: var(--accent); }
   .err { color: var(--danger); font-size: .8rem; min-height: 18px; margin-bottom: 10px; }
 
-  /* ================= MOBILE VERSION ================= */
   .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(24, 24, 31, 0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 8px 10px 20px 10px; justify-content: space-around; z-index: 50; }
   .mobile-nav button { background: transparent; border: 0; color: var(--text-muted); padding: 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; border-radius: 8px; transition: 0.2s; }
   .mobile-nav button.active { color: var(--accent); background: rgba(124, 58, 237, 0.1); }
   svg { display: block; }
 
-  /* ================= GAMES SCREEN ================= */
   #view { position:fixed; inset:0; background:var(--bg); z-index:100; display:none; flex-direction:column; height: 100dvh; }
   .view-header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--border); }
   .view-content { flex:1; display:flex; overflow:hidden; }
@@ -272,28 +260,20 @@
   .lb-item .name { color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px; }
   .lb-item .score { font-weight:700; color:var(--accent); }
 
-  /* ============================================================ */
-  /* ================= MOBILE SETTINGS ========================== */
-  /* ============================================================ */
   @media (max-width: 768px) {
-    /* Main content */
     .main-content { padding: 20px 15px 100px 15px; }
     .post { padding: 16px; margin-bottom: 12px; }
     .composer { padding: 12px; }
     
-    /* Right sidebar (Menu) */
     .right-sidebar { width: 250px; right: -250px; box-shadow: -10px 0 30px rgba(0,0,0,0.5); background: var(--card); transition: right .3s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .right-sidebar.open { right: 0; }
     .right-sidebar .rs-title { opacity: 1; }
     .right-sidebar .app-item .label { opacity: 1; transform: translateX(0); }
     
-    /* Dark overlay when menu is open */
     .right-sidebar.open::after { content: ''; position: fixed; top: 0; left: -100vw; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: -1; }
     
-    /* Bottom nav */
     .mobile-nav { display: flex !important; }
 
-    /* Chat (full screen) */
     .chat-window { 
       left: 10px; 
       right: 10px; 
@@ -305,10 +285,8 @@
     }
     .chat-window.open { transform: translateY(0); }
     
-    /* Chat button */
     .chat-fab { bottom: 80px; left: 20px; width: 50px; height: 50px; }
 
-    /* Player (more compact, raised above nav) */
     .music-widget { 
       bottom: 80px; 
       right: 15px; 
@@ -316,22 +294,19 @@
       gap: 8px;
       border-radius: 16px;
     }
-    .music-widget input[type=range] { display: none; } /* Hide volume on phone so it doesn't get in the way */
+    .music-widget input[type=range] { display: none; }
     .music-widget .track-name { font-size: 0.75rem; max-width: 80px; }
     
     #audioBlockedHint { bottom: 140px; right: 15px; font-size: 0.8rem; text-align: center; padding: 8px 12px; }
 
-    /* Games screen */
     .view-header { padding: 10px 15px; }
-    .view-header #url { display: none; } /* Hide fake URL on mobile */
+    .view-header #url { display: none; }
     .games-hub { padding: 20px 15px; }
     .games-grid { grid-template-columns: 1fr; gap: 15px; }
     
-    /* Game iframe (stacked: game on top, leaderboard below) */
     .game-frame-container { flex-direction: column; }
     .leaderboard-panel { width: 100%; height: 200px; border-left: none; border-top: 1px solid var(--border); padding: 15px; }
     
-    /* Modals */
     .modal-card { padding: 20px; width: 95%; }
   }
 </style>
@@ -351,7 +326,6 @@
   </div>
 </main>
 
-<!-- CHAT -->
 <div class="chat-window" id="chatWindow">
   <div class="sb-header">
     <div class="sb-title">
@@ -387,7 +361,6 @@
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 </button>
 
-<!-- MUSIC PLAYER -->
 <audio id="musicPlayer" preload="none" loop>
   <source src="https://stream.zeno.fm/0r0xa792kwzuv" type="audio/mpeg">
 </audio>
@@ -405,7 +378,6 @@
 </div>
 <div id="audioBlockedHint" onclick="forceAudioPlay()">🔊 Tap to enable music</div>
 
-<!-- RIGHT SIDEBAR -->
 <aside class="right-sidebar" id="rightSidebar">
   <div class="rs-title">Apps</div>
   
@@ -458,7 +430,6 @@
   <div class="view-content" id="viewContent"></div>
 </div>
 
-<!-- MODALS -->
 <div class="modal" id="authModal">
   <div class="modal-card">
     <button class="modal-close" id="authClose">
@@ -540,9 +511,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
-/* ============================================================
-   FIREBASE CONFIG
-   ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyBPIwFkqLNsx5iGvU0X2lNdppF0ETLhrW4",
   authDomain: "testingshi.firebaseapp.com",
@@ -555,9 +523,6 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-/* ============================================================
-   UTILITIES AND THEME
-   ============================================================ */
 const $  = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -584,9 +549,6 @@ function timeAgo(ts){
 }
 function hashPass(p){ let h=5381; for(let i=0;i<p.length;i++) h=((h<<5)+h+p.charCodeAt(i))|0; return 'h'+(h>>>0).toString(36); }
 
-/* ============================================================
-   ACCOUNTS AND ROLES
-   ============================================================ */
 function getCurrent(){ return localStorage.getItem('portal_current') || null; }
 function currentUser(){
   const name = getCurrent();
@@ -685,9 +647,6 @@ function logout(){
   updateCurrentUser(); 
 }
 
-/* ============================================================
-   CHAT
-   ============================================================ */
 let chatData = [];
 let baskevichiChatData = [];
 
@@ -792,7 +751,6 @@ function toggleChat() {
   win.classList.toggle('open');
   if (win.classList.contains('open')) {
     fab.classList.add('hidden');
-    // Slight delay for mobile so the keyboard doesn't cover the input
     setTimeout(() => { $('#chatInput').focus(); }, 100);
     const box = $('#chatMsgs');
     setTimeout(() => { box.scrollTop = box.scrollHeight; }, 300);
@@ -801,9 +759,6 @@ function toggleChat() {
   }
 }
 
-/* ============================================================
-   WALL
-   ============================================================ */
 let postsData = [];
 let postToDelete = null;
 
@@ -894,9 +849,6 @@ function renderPosts(){
   }).join('');
 }
 
-/* ============================================================
-   MODALS AND EVENTS
-   ============================================================ */
 let authMode = 'login';
 function openAuth(mode = 'login'){
   authMode = mode; $('#authModal').classList.add('open'); updateAuthUI();
@@ -1026,9 +978,6 @@ $('#posts').addEventListener('submit', e => {
 
 function toggleRightMenu() { $('#rightSidebar').classList.toggle('open'); }
 
-/* ============================================================
-   MUSIC PLAYER (FULLY LOCAL)
-   ============================================================ */
 const musicPlayer = document.getElementById('musicPlayer');
 const playPauseBtn = document.getElementById('playPauseBtn');
 const volumeSlider = document.getElementById('volumeSlider');
@@ -1039,7 +988,6 @@ const volumeIcon = document.getElementById('volumeIcon');
 const muteIcon = document.getElementById('muteIcon');
 const audioBlockedHint = document.getElementById('audioBlockedHint');
 
-// Load saved settings from localStorage
 const savedVol = localStorage.getItem('lofi_vol');
 const savedMute = localStorage.getItem('lofi_mute');
 const savedPlay = localStorage.getItem('lofi_play');
@@ -1057,20 +1005,17 @@ if (savedMute === 'true') {
   muteIcon.style.display = 'block';
 }
 
-// Attempt autoplay on load (if the user previously enabled it)
 if (savedPlay === 'true') {
   musicPlayer.play().then(() => {
     playIcon.style.display = 'none';
     pauseIcon.style.display = 'block';
   }).catch(() => {
-    // Browser blocked it - show Play icon and hint
     playIcon.style.display = 'block';
     pauseIcon.style.display = 'none';
     audioBlockedHint.style.display = 'block';
   });
 }
 
-// Play/Pause toggle
 playPauseBtn.addEventListener('click', () => {
   if (musicPlayer.paused) {
     musicPlayer.play().then(() => {
@@ -1089,7 +1034,6 @@ playPauseBtn.addEventListener('click', () => {
   }
 });
 
-// Volume control
 volumeSlider.addEventListener('input', (e) => {
   musicPlayer.volume = e.target.value;
   localStorage.setItem('lofi_vol', e.target.value);
@@ -1101,7 +1045,6 @@ volumeSlider.addEventListener('input', (e) => {
   }
 });
 
-// Mute control
 muteBtn.addEventListener('click', () => {
   musicPlayer.muted = !musicPlayer.muted;
   localStorage.setItem('lofi_mute', musicPlayer.muted);
@@ -1114,7 +1057,6 @@ muteBtn.addEventListener('click', () => {
   }
 });
 
-// Unlock audio on click if the browser blocked it
 function forceAudioPlay() {
   if (musicPlayer.paused) {
     musicPlayer.play().then(() => {
@@ -1126,9 +1068,6 @@ function forceAudioPlay() {
   audioBlockedHint.style.display = 'none';
 }
 
-/* ============================================================
-   GAMES AND ROUTING
-   ============================================================ */
 const GAMES = {
   '2048': {
     title: '2048', 
@@ -1488,17 +1427,15 @@ const GAMES = {
           ctx.fillStyle = '#18181f';
           ctx.fillRect(0,0,canvas.width,canvas.height);
           
-          // Food (Glow)
           ctx.shadowBlur = 15;
           ctx.shadowColor = '#ef4444';
           ctx.fillStyle = '#ef4444';
           ctx.beginPath();
-          const fs = 1 + Math.sin(Date.now() / 200) * 0.2; // Pulse effect
+          const fs = 1 + Math.sin(Date.now() / 200) * 0.2;
           ctx.arc(food.x*gridSize+gridSize/2, food.y*gridSize+gridSize/2, (gridSize/2-3) * fs, 0, Math.PI*2);
           ctx.fill();
           ctx.shadowBlur = 0;
           
-          // Snake
           snake.forEach((s, i)=>{
             const isHead = i === 0;
             ctx.fillStyle = isHead ? '#a78bfa' : '#7c3aed';
@@ -1619,7 +1556,6 @@ window.addEventListener('message', e => {
   if (e.data && e.data.type === 'GAME_OVER') {
     const u = currentUser();
     
-    // Notification toast inside the portal
     function showToast(text, isError = false) {
       const toast = document.createElement('div');
       toast.textContent = text;
@@ -1645,7 +1581,6 @@ window.addEventListener('message', e => {
     }
 
     if (u) {
-      // Save the high score
       db.ref('leaderboard/' + e.data.game).push({
         user: u.name,
         score: e.data.score,
@@ -1657,7 +1592,6 @@ window.addEventListener('message', e => {
         showToast("Database error. Check Firebase rules.", true);
       });
     } else {
-      // Not logged in
       showToast("Log in to save your score!", true);
     }
   }
